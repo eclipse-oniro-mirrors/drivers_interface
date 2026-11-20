@@ -56,7 +56,7 @@ public:
      * @brief client layer buffer format dataspace and size
      *
      * @param devId Indicates the ID of the display device.
-     * @param property is the client target property, including pixelFormat, dataspace, with and height.
+     * @param property is the client target property, including pixelFormat, dataspace, width and height.
      *
      * @return Returns <b>0</b> if the operation is successful; returns an error code defined
      * in {@link DispErrCode} otherwise.
