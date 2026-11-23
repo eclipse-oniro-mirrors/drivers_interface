@@ -20,6 +20,7 @@ hdi("bluetooth_a2dp") {
     "IBluetoothAudioCallback.idl",
     "IBluetoothAudioSession.idl",
   ]
+  sequenceable_ext_deps = [ "bounds_checking_function:libsec_shared" ]
 
   language = "cpp"
   subsystem_name = "hdf"
