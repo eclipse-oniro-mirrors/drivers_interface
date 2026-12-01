@@ -638,6 +638,13 @@ typedef enum camera_device_metadata_tag {
      */
     OHOS_ABILITY_COMMON_PUBLISHED_FEATURES,
     /**
+     * ohos.ability.movingPhotoLuminanceTransferSupported [static, byte, public]
+     *
+     * Moving photo luminance transfer support
+     * (i.e. byte: 0-false/1-true ...)
+     */
+    OHOS_ABILITY_MOVING_PHOTO_LUMINANCE_TRANSFER_SUPPORTED,
+    /**
      * ohos.camera.propertiesEnd
      *
      * camera property end
