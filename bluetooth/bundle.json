@@ -20,6 +20,7 @@
           "ipc",
           "hdf_core",
           "hilog",
+          "bounds_checking_function",
           "c_utils"
         ],
         "third_party": []

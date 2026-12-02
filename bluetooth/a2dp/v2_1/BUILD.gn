@@ -18,6 +18,7 @@ hdi("bluetooth_a2dp") {
   sources = [
     "IBluetoothAudioSession.idl",
   ]
+  sequenceable_ext_deps = [ "bounds_checking_function:libsec_shared" ]
 
   no_other_header_files = true
   language = "cpp"
