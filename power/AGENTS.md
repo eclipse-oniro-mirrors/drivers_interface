@@ -14,7 +14,7 @@ POWER_IFACE_ROOT=${OHOS_ROOT}/drivers/interface/power
 - **部件名**：`@ohos/drivers_interface_power`
 - **职责**：定义电源 HDI 接口（`IPowerInterface`/`IPowerHdiCallback`/`IPowerRunningLockCallback`）与类型（`PowerTypes`/`RunningLockTypes`），供 powermgr 服务（Proxy 侧）与 `drivers/peripheral/power`（Stub 侧）共享。
 - **纯 IDL 仓**：本目录只有 `.idl` + 各版本 `BUILD.gn`，**无手写 C++**。proxy/stub/types 由 `ohos_hdi` 工具链从 `.idl` 自动生成到 `out/<product>/...`。
-- **版本**：`v1_0`、`v1_1`、`v1_2`、`v1_3` 多版本并存，新版只增不删以保向后兼容。
+- **版本**：`v1_0`、`v1_1`、`v1_2`、`v1_3`、`v1_4` 多版本并存，新版只增不删以保向后兼容。
 - **风险面**：接口签名/枚举改动是**公共兼容性边界**，影响 powermgr 服务、peripheral/power、所有调用方；版本管理错误致编译/运行不一致。
 
 ## 业务架构
@@ -61,20 +61,20 @@ POWER_IFACE_ROOT=${OHOS_ROOT}/drivers/interface/power
 
 **IDL → 生成 → 使用**:
 ```
-1. 改 .idl（新增方法/枚举，优先最新版本 v1_3）
+1. 改 .idl（新增方法/枚举，优先最新版本 v1_4）
 2. ohos_hdi 工具链读 .idl → 生成 proxy/stub/types 到 out/
 3. powermgr 链接 libpower_proxy_1.3.so 调用新方法
 4. peripheral/power 链接 libpower_stub_1.3.so 实现新方法
 5. 三方（IDL/Stub/Proxy）版本须一致，否则编译过运行不一致
 ```
 
-**新增能力正确流程**: 改 v1_3 IDL → 同步 peripheral/power Stub → 同步 powermgr Proxy → 三方一起编译。
+**新增能力正确流程**: 改 v1_4 IDL → 同步 peripheral/power Stub → 同步 powermgr Proxy → 三方一起编译。
 
 ## 代码路径（关键路径与"去哪找"）
 
 | 任务 | 去哪看 |
 | --- | --- |
-| 电源主接口 IDL | `v1_0/IPowerInterface.idl`、`v1_1/IPowerInterface.idl`、`v1_2/IPowerInterface.idl`、`v1_3/IPowerInterface.idl` |
+| 电源主接口 IDL | `v1_0/IPowerInterface.idl`、`v1_1/IPowerInterface.idl`、`v1_2/IPowerInterface.idl`、`v1_3/IPowerInterface.idl`、`v1_4/IPowerInterface.idl` |
 | 回调 IDL | `v1_0/IPowerHdiCallback.idl`、`v1_1|v1_2/IPowerHdiCallback.idl`、`v1_1|v1_2/IPowerRunningLockCallback.idl`；`v1_3/IPowerHdiCallbackExt.idl` |
 | 类型/枚举 IDL | `v1_0/PowerTypes.idl`、`v1_1|v1_2/PowerTypes.idl` + `RunningLockTypes.idl` |
 | 版本构建配置 | 各 `vN_M/BUILD.gn`；顶层 `bundle.json` |
@@ -87,10 +87,10 @@ POWER_IFACE_ROOT=${OHOS_ROOT}/drivers/interface/power
 
 | 任务场景 | 必读 + 做法 |
 | --- | --- |
-| 新增 HDI 方法 | 优先在**最新版本** `v1_3` 的 `IPowerInterface.idl` 追加方法；不改旧版本；同步在 `drivers/peripheral/power` 实现；同步 powermgr Proxy 调用 |
+| 新增 HDI 方法 | 优先在**最新版本** `v1_4` 的 `IPowerInterface.idl` 追加方法；不改旧版本；同步在 `drivers/peripheral/power` 实现；同步 powermgr Proxy 调用 |
 | 新增回调事件 | 在对应版本 `IPowerHdiCallback.idl`/`IPowerHdiCallbackExt.idl` 追加；同步 Stub 注册与 Proxy 回调 |
 | 新增/改枚举 | 在对应版本 `PowerTypes.idl`/`RunningLockTypes.idl` 追加枚举值（只增不删、不复用旧值） |
-| 新开大版本（如 v1_4） | 复制最新版本目录为 `v1_4`，新增顶层 `BUILD.gn` 引用，更新 `bundle.json` |
+| 新开大版本（如 v1_5） | v1_4 已存在（extends v1_3，新增 ForceSuspendEx @since 7.0）；复制最新版本目录为 `v1_5`，新增顶层 `BUILD.gn` 引用，更新 `bundle.json` |
 | 编译/生成失败 | 确认 `.idl` 语法、`BUILD.gn` 的 `ohos_hdi` 目标、HDI 工具链版本 |
 
 ### 按路径路由
@@ -107,12 +107,24 @@ POWER_IFACE_ROOT=${OHOS_ROOT}/drivers/interface/power
 | --- | --- | --- |
 | IDL | 接口定义语言，HDI 真源 | `vN_M/*.idl` |
 | proxy/stub | 由 IDL 生成，跨进程调用桩；**勿手改** | `out/<product>/.../` 生成产物 |
-| 版本（v1_0~v1_3） | 多版本并存，新版只增不删 | `vN_M/` |
+| 版本（v1_0~v1_4） | 多版本并存，新版只增不删 | `vN_M/` |
 | PowerTypes/RunningLockTypes | 电源/锁枚举；只增不删不复用 | `*Types.idl` |
 
 ### 规划声明（动手编辑前必须明确）
 
 先说明：①是新增方法/回调/枚举还是新开版本；②是否必须在新版本而非旧版本；③已读 Stub 侧（`drivers/peripheral/power`）与 Proxy 侧（powermgr）影响；④是否需"Ask before"。
+
+### docs/knowledge 文档路由
+
+| 问题 | 先读 |
+|---|---|
+| 业务定位、核心流程与消费方 | [业务背景](docs/knowledge/business-context.md) |
+| 架构分层与构建入口 | [架构设计](docs/knowledge/architecture.md) |
+| 修改代码前的编码约束 | [编码铁律](docs/knowledge/coding-standards.md) |
+| 术语 | [术语表](docs/knowledge/glossary.md) |
+| 核心实体与生命周期 | [业务实体](docs/knowledge/power-Entity.md) |
+| 核心技术机制 | [技术机制](docs/knowledge/power-Technology.md) |
+| 对外API面盘点、API契约、场景用法与变更边界 | [API知识库](docs/api-knowledge/README.md) |
 
 ## 约束与边界
 
@@ -134,7 +146,7 @@ POWER_IFACE_ROOT=${OHOS_ROOT}/drivers/interface/power
 ### Ask before
 
 - 删除/废弃旧版本接口（属公共兼容性边界，需评审）。
-- 新开大版本（如 v1_4）。
+- 新开大版本（如 v1_5）。v1_4 已存在。
 - 改 `bundle.json` 或 `BUILD.gn` 的代码生成目标。
 - 新增第三方依赖。
 
@@ -173,7 +185,7 @@ python3 -c "import glob; [print(f) for f in glob.glob('v*/*.idl')]"
 | --- | --- | --- |
 | Proxy 调到的方法 Stub 没实现 | 只改 IDL 未同步 Stub | 同步 `drivers/peripheral/power` 实现 |
 | 编译过但运行报错/不一致 | Proxy/Stub 版本不匹配 | 确认三方（IDL/Stub/Proxy）用同版本 |
-| 生成产物无新成员 | IDL 未改到最新版本/工具链未跑 | 确认改在 v1_3，重跑 ohos_hdi |
+| 生成产物无新成员 | IDL 未改到最新版本/工具链未跑 | 确认改在 v1_4，重跑 ohos_hdi |
 | 旧调用方编译失败 | 在旧版本改了签名 | 改回旧版本，新方法只在新版本追加 |
 | 新版本目录不参与生成 | 未加 BUILD.gn 引用 | 新版本目录加 `BUILD.gn` + 顶层引用 |
 
@@ -215,7 +227,7 @@ python3 -c "import re,sys; [print(f) for f in __import__('glob').glob('v*/*.idl'
 
 | 路径 | 部件 | 作用 |
 | --- | --- | --- |
-| `drivers/interface/power` | `drivers_interface_power` | 电源 HDI IDL（v1_0~v1_3） |
+| `drivers/interface/power` | `drivers_interface_power` | 电源 HDI IDL（v1_0~v1_4） |
 | `drivers/peripheral/power` | `drivers_peripheral_power` | 电源 HDI Stub 实现 |
 | `base/powermgr/powermgr_service` | — | 电源服务（Proxy 调用方） |
 
