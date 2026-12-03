@@ -604,6 +604,9 @@ static void ReadMetadataUInt8(camera_metadata_item_t &entry, MessageParcel &data
     size_t dataSize = entry.count * sizeof(uint8_t);
     const uint8_t *ptr = data.ReadUnpadBuffer(dataSize);
     if (ptr == nullptr) {
+        delete[] entry.data.u8;
+        entry.data.u8 = nullptr;
+        entry.count = 0;
         return;
     }
     (void)memcpy_s(entry.data.u8, dataSize, ptr, dataSize);
@@ -618,6 +621,9 @@ static void ReadMetadataInt32(camera_metadata_item_t &entry, MessageParcel &data
     size_t dataSize = entry.count * sizeof(int32_t);
     const uint8_t *ptr = data.ReadUnpadBuffer(dataSize);
     if (ptr == nullptr) {
+        delete[] entry.data.i32;
+        entry.data.i32 = nullptr;
+        entry.count = 0;
         return;
     }
     (void)memcpy_s(entry.data.i32, dataSize, ptr, dataSize);
@@ -632,6 +638,9 @@ static void ReadMetadataUInt32(camera_metadata_item_t &entry, MessageParcel &dat
     size_t dataSize = entry.count * sizeof(uint32_t);
     const uint8_t *ptr = data.ReadUnpadBuffer(dataSize);
     if (ptr == nullptr) {
+        delete[] entry.data.ui32;
+        entry.data.ui32 = nullptr;
+        entry.count = 0;
         return;
     }
     (void)memcpy_s(entry.data.ui32, dataSize, ptr, dataSize);
@@ -646,6 +655,9 @@ static void ReadMetadataFloat(camera_metadata_item_t &entry, MessageParcel &data
     size_t dataSize = entry.count * sizeof(float);
     const uint8_t *ptr = data.ReadUnpadBuffer(dataSize);
     if (ptr == nullptr) {
+        delete[] entry.data.f;
+        entry.data.f = nullptr;
+        entry.count = 0;
         return;
     }
     (void)memcpy_s(entry.data.f, dataSize, ptr, dataSize);
@@ -660,6 +672,9 @@ static void ReadMetadataInt64(camera_metadata_item_t &entry, MessageParcel &data
     size_t dataSize = entry.count * sizeof(int64_t);
     const uint8_t *ptr = data.ReadUnpadBuffer(dataSize);
     if (ptr == nullptr) {
+        delete[] entry.data.i64;
+        entry.data.i64 = nullptr;
+        entry.count = 0;
         return;
     }
     (void)memcpy_s(entry.data.i64, dataSize, ptr, dataSize);
@@ -674,6 +689,9 @@ static void ReadMetadataDouble(camera_metadata_item_t &entry, MessageParcel &dat
     size_t dataSize = entry.count * sizeof(double);
     const uint8_t *ptr = data.ReadUnpadBuffer(dataSize);
     if (ptr == nullptr) {
+        delete[] entry.data.d;
+        entry.data.d = nullptr;
+        entry.count = 0;
         return;
     }
     (void)memcpy_s(entry.data.d, dataSize, ptr, dataSize);
