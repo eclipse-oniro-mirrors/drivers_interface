@@ -192,6 +192,8 @@ static item_info_t g_ohosCameraProperties[OHOS_CAMERA_PROPERTIES_END - OHOS_CAME
         OHOS_CAMERA_PROPERTIES_START] = {"automotiveCameraSensorType", META_TYPE_BYTE, 1},
     [OHOS_ABILITY_COMMON_PUBLISHED_FEATURES -
         OHOS_CAMERA_PROPERTIES_START] = {"commonPublishedFeatures", META_TYPE_UINT32, -1},
+    [OHOS_ABILITY_MOVING_PHOTO_LUMINANCE_TRANSFER_SUPPORTED -
+        OHOS_CAMERA_PROPERTIES_START] = {"movingPhotoLuminanceTransferSupported", META_TYPE_BYTE, 1},
 };
 
 static item_info_t g_ohosCameraInFrameMetadataForEncoder[
