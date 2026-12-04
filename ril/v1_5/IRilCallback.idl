@@ -86,7 +86,7 @@ import ohos.hdi.ril.v1_5.Types;
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] EnableEmcRescueResponse([in] struct RilRadioResponseInfo responseInfo);
@@ -97,7 +97,7 @@ import ohos.hdi.ril.v1_5.Types;
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] EnableEmcRescueNetworkSearchResponse([in] struct RilRadioResponseInfo responseInfo);
@@ -108,7 +108,7 @@ import ohos.hdi.ril.v1_5.Types;
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] StartEmcRescueServiceResponse([in] struct RilRadioResponseInfo responseInfo);
@@ -119,7 +119,7 @@ import ohos.hdi.ril.v1_5.Types;
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] ConfigEmcRescueRsrpReportResponse([in] struct RilRadioResponseInfo responseInfo);
@@ -130,7 +130,7 @@ import ohos.hdi.ril.v1_5.Types;
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] SendEmcRescueMessageResponse([in] struct RilRadioResponseInfo responseInfo);
@@ -142,7 +142,7 @@ import ohos.hdi.ril.v1_5.Types;
      * For details, see {@link RilRadioResponseInfo}.
      * @param netList The emergency rescue network list.For details, see {@link EmcRescueNetList}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] EmcRescueNetListNotify([in] struct RilRadioResponseInfo responseInfo, [in] EmcRescueNetList netList);
@@ -154,7 +154,7 @@ import ohos.hdi.ril.v1_5.Types;
      * For details, see {@link RilRadioResponseInfo}.
      * @param rsrp The emergency rescue signal quality.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] EmcRescueRsrpNotify([in] struct RilRadioResponseInfo responseInfo,
@@ -167,7 +167,7 @@ import ohos.hdi.ril.v1_5.Types;
      * For details, see {@link RilRadioResponseInfo}.
      * @param emcRescueNetStatus Net status info.For details, see {@link EmcRescueNetStatus}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] EmcRescueNetStatusNotify([in] struct RilRadioResponseInfo responseInfo,
@@ -180,7 +180,7 @@ import ohos.hdi.ril.v1_5.Types;
      * For details, see {@link RilRadioResponseInfo}.
      * @param emcRescueNetGroup Net group info.For details, see {@link EmcRescueNetGroup}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] EmcRescueNetGroupNotify([in] struct RilRadioResponseInfo responseInfo,
@@ -193,7 +193,7 @@ import ohos.hdi.ril.v1_5.Types;
      * For details, see {@link RilRadioResponseInfo}.
      * @param emcRescueMessage New message info.For details, see {@link EmcRescueMessage}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] NewEmcRescueMessageNotify([in] struct RilRadioResponseInfo responseInfo,
@@ -206,7 +206,7 @@ import ohos.hdi.ril.v1_5.Types;
      * For details, see {@link RilRadioResponseInfo}.
      * @param state The emergency rescue service state: 0 cellular_mode, 1 emergency rescue mode.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] EmcRescueStateNotify([in] struct RilRadioResponseInfo responseInfo,
@@ -218,7 +218,7 @@ import ohos.hdi.ril.v1_5.Types;
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] EmcRescueCellularDetectedNotify([in] struct RilRadioResponseInfo responseInfo);
@@ -230,7 +230,7 @@ import ohos.hdi.ril.v1_5.Types;
      * For details, see {@link RilRadioResponseInfo}.
      * @param emcRescueCallEndInfo Call end info.For details, see {@link EmcRescueCallEndInfo}.
      *
-     * @since 6.0
+     * @since 7.0
      * @version 1.0
      */
     [oneway] EmcRescueCallEndNotify([in] struct RilRadioResponseInfo responseInfo,
