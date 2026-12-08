@@ -28,12 +28,7 @@ hdi_small("nnrt_gen") {
   part_name = "drivers_interface_nnrt_lite"
 }
 
-config("nnrt_lite_shim_config") {
-  include_dirs = [ "shim" ]
-}
-
 # Single artifact consumed by both NNRT and the vendor provider.
 group("nnrt_idl_headers") {
-  public_configs = [ ":nnrt_lite_shim_config" ]
   public_deps = [ ":nnrt_gen_idl_headers" ]
 }
