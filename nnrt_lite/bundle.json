@@ -24,12 +24,20 @@
     },
     "build": {
       "sub_component": [
-        "//drivers/interface/nnrt_lite:nnrt_idl_headers"
+        "//drivers/interface/nnrt_lite:nnrt_idl_headers",
+        "//drivers/interface/nnrt_lite:nnrt_gen_idl_target"
       ],
       "test": [],
       "inner_kits": [
         {
           "name": "//drivers/interface/nnrt_lite:nnrt_idl_headers",
+          "header": {
+            "header_files": [],
+            "header_base": "//drivers/interface/nnrt/v2_1"
+          }
+        },
+        {
+          "name": "//drivers/interface/nnrt_lite:libnnrt_gen_proxy_2.1",
           "header": {
             "header_files": [],
             "header_base": "//drivers/interface/nnrt/v2_1"
