@@ -112,6 +112,18 @@ THERMAL_IFACE_ROOT=${OHOS_ROOT}/drivers/interface/thermal
 
 先说明：①新增方法/回调/枚举还是新开版本；②是否必须新版本；③已读 Stub（peripheral/thermal）与 Proxy（thermal 上层）影响；④是否需"Ask before"。
 
+### docs/knowledge 文档路由
+
+| 问题 | 先读 |
+|---|---|
+| 业务定位、核心流程与消费方 | [业务背景](docs/knowledge/business-context.md) |
+| 架构分层与构建入口 | [架构设计](docs/knowledge/architecture.md) |
+| 修改代码前的编码约束 | [编码铁律](docs/knowledge/coding-standards.md) |
+| 术语 | [术语表](docs/knowledge/glossary.md) |
+| 核心实体与生命周期 | [业务实体](docs/knowledge/thermal-Entity.md) |
+| 核心技术机制 | [技术机制](docs/knowledge/thermal-Technology.md) |
+| 对外API面盘点、API契约、场景用法与变更边界 | [API知识库](docs/api-knowledge/README.md) |
+
 ## 约束与边界
 
 ### 架构与业务不变量
