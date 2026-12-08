@@ -108,7 +108,7 @@ interface IRil extends ohos.hdi.ril.v1_4.IRil {
     * @return Returns <b>0</b> if the operation is successful.
     * @return Returns a non-0 value if the operation fails.
     *
-    * @since 7.0
+    * @since 7.1
     * @version 1.0
     */
     [oneway] EnableEmcRescue([in] int slotId, [in] int serialId, [in] int state);
@@ -123,7 +123,7 @@ interface IRil extends ohos.hdi.ril.v1_4.IRil {
     * @return Returns <b>0</b> if the operation is successful.
     * @return Returns a non-0 value if the operation fails.
     *
-    * @since 7.0
+    * @since 7.1
     * @version 1.0
     */
     [oneway] EnableEmcRescueNetworkSearch([in] int slotId, [in] int serialId, [in] int state);
@@ -139,7 +139,7 @@ interface IRil extends ohos.hdi.ril.v1_4.IRil {
     * @return Returns <b>0</b> if the operation is successful.
     * @return Returns a non-0 value if the operation fails.
     *
-    * @since 7.0
+    * @since 7.1
     * @version 1.0
     */
     [oneway] StartEmcRescueService([in] int slotId, [in] int serialId, [in] long ueId, [in] int state);
@@ -157,7 +157,7 @@ interface IRil extends ohos.hdi.ril.v1_4.IRil {
     * @return Returns <b>0</b> if the operation is successful.
     * @return Returns a non-0 value if the operation fails.
     *
-    * @since 7.0
+    * @since 7.1
     * @version 1.0
     */
     [oneway] ConfigEmcRescueRsrpReport([in] int slotId, [in] int serialId, [in] int enable, [in] int chgThresh);
@@ -173,7 +173,7 @@ interface IRil extends ohos.hdi.ril.v1_4.IRil {
     * @return Returns <b>0</b> if the operation is successful.
     * @return Returns a non-0 value if the operation fails.
     *
-    * @since 7.0
+    * @since 7.1
     * @version 1.0
     */
     [oneway] SendEmcRescueMessage([in] int slotId, [in] int serialId, [in] int remoteId, [in] String message);
