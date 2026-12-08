@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import("//drivers/hdf_core/adapter/uhdf/hdi_small.gni")
+
+# L1-only NNRT V2.1 HDI headers. Only the headers artifact is built: no
+# generated IPC proxy, no v1.0/v2.0, no binder/devhost.
+hdi_small("nnrt_gen") {
+  sources = [
+    "//drivers/interface/nnrt/v2_1/INnrtDevice.idl",
+    "//drivers/interface/nnrt/v2_1/IPreparedModel.idl",
+    "//drivers/interface/nnrt/v2_1/ModelTypes.idl",
+    "//drivers/interface/nnrt/v2_1/NnrtTypes.idl",
+    "//drivers/interface/nnrt/v2_1/NodeAttrTypes.idl",
+  ]
+  language = "cpp"
+  subsystem_name = "hdf"
+  part_name = "drivers_interface_nnrt_lite"
+}
+
+config("nnrt_lite_shim_config") {
+  include_dirs = [ "shim" ]
+}
+
+# Single artifact consumed by both NNRT and the vendor provider.
+group("nnrt_idl_headers") {
+  public_configs = [ ":nnrt_lite_shim_config" ]
+  public_deps = [ ":nnrt_gen_idl_headers" ]
+}
