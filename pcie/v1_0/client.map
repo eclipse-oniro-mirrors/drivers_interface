@@ -1,0 +1,11 @@
+{
+  global:
+    extern "C++" {
+      OHOS::HDI::Pcie::V1_0::IPcieInterface::Get*;
+    };
+    _ZTVN4OHOS3HDI4Pcie4V1_018PcieInterfaceProxyE;
+    _ZTTN4OHOS3HDI4Pcie4V1_018PcieInterfaceProxyE;
+    _ZTCN4OHOS3HDI4Pcie4V1_018PcieInterfaceProxyE*;
+  local:
+    *;
+};
