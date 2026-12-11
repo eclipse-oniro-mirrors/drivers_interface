@@ -92,7 +92,7 @@ import ohos.hdi.ril.v1_5.Types;
     [oneway] EnableEmcRescueResponse([in] struct RilRadioResponseInfo responseInfo);
 
     /**
-     * @brief Callback for the response of search emergency rescue net.
+     * @brief Callback for the response of search emergency rescue net
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
@@ -136,11 +136,11 @@ import ohos.hdi.ril.v1_5.Types;
     [oneway] SendEmcRescueMessageResponse([in] struct RilRadioResponseInfo responseInfo);
 
     /**
-     * @brief Callback for reporting the emergency rescue network list that have been searched.
+     * @brief Callback for reporting the emergency rescue network list that have been searched
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
-     * @param netList The emergency rescue network list.For details, see {@link EmcRescueNetList}.
+     * @param netList The emergency resuce network list.For details, see {@link EmcRescueNetList}.
      *
      * @since 7.1
      * @version 1.0
@@ -148,11 +148,11 @@ import ohos.hdi.ril.v1_5.Types;
     [oneway] EmcRescueNetListNotify([in] struct RilRadioResponseInfo responseInfo, [in] EmcRescueNetList netList);
 
     /**
-     * @brief Callback for reporting the emergency rescue signal rsrp.
+     * @brief Callback for reporting the emergency rescue signal rsrp
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
-     * @param rsrp The emergency rescue signal quality.
+     * @param rsrp The emergency resuce signal quality.
      *
      * @since 7.1
      * @version 1.0
@@ -161,11 +161,11 @@ import ohos.hdi.ril.v1_5.Types;
         [in] int rsrp);
 
     /**
-     * @brief Callback for reporting the emergency network status.
+     * @brief Callback for reporting the emergency rescue network status.
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
-     * @param emcRescueNetStatus Net status info.For details, see {@link EmcRescueNetStatus}.
+     * @param emcRescueNetStatus Net status info. For details, see {@link EmcRescueNetStatus}.
      *
      * @since 7.1
      * @version 1.0
@@ -174,11 +174,11 @@ import ohos.hdi.ril.v1_5.Types;
         [in] struct EmcRescueNetStatus emcRescueNetStatus);
 
     /**
-     * @brief Callback for reporting the emergency rescue net group info.
+     * @brief Callback for reporting the emergency rescue net group info
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
-     * @param emcRescueNetGroup Net group info.For details, see {@link EmcRescueNetGroup}.
+     * @param emcRescueNetGroup Net group info. For details, see {@link EmcRescueNetGroup}.
      *
      * @since 7.1
      * @version 1.0
@@ -187,11 +187,11 @@ import ohos.hdi.ril.v1_5.Types;
         [in] struct EmcRescueNetGroup emcRescueNetGroup);
 
     /**
-     * @brief Callback for reporting the emergency message.
+     * @brief Callback for reporting the new emergency rescue message
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
-     * @param emcRescueMessage New message info.For details, see {@link EmcRescueMessage}.
+     * @param emcRescueMessage New message info. For details, see {@link EmcRescueMessage}.
      *
      * @since 7.1
      * @version 1.0
@@ -200,11 +200,11 @@ import ohos.hdi.ril.v1_5.Types;
         [in] struct EmcRescueMessage emcRescueMessage);
 
     /**
-     * @brief Callback for reporting the emergency rescue service state.
+     * @brief Callback for reporting the emergency rescue service state
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
-     * @param state The emergency rescue service state: 0 cellular_mode, 1 emergency rescue mode.
+     * @param state The emergency resuce service state: 0 celluar_mode, 1 emergency rescue mode.
      *
      * @since 7.1
      * @version 1.0
@@ -213,7 +213,7 @@ import ohos.hdi.ril.v1_5.Types;
         [in] int state);
 
     /**
-     * @brief Callback for reporting the cellular signal detected.
+     * @brief Callback for reporting the cellular signal detected
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
@@ -224,16 +224,16 @@ import ohos.hdi.ril.v1_5.Types;
     [oneway] EmcRescueCellularDetectedNotify([in] struct RilRadioResponseInfo responseInfo);
 
     /**
-     * @brief Callback for reporting the call end info.
+     * @brief Callback for reporting the call end info
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
-     * @param emcRescueCallEndInfo Call end info.For details, see {@link EmcRescueCallEndInfo}.
+     * @param emcRescueCallEndInfo Call end info. For details, see {@link EmcRescueCallEndInfo}.
      *
      * @since 7.1
      * @version 1.0
      */
     [oneway] EmcRescueCallEndNotify([in] struct RilRadioResponseInfo responseInfo,
-        [in] struct EmcRescueCallEndInfo emcRescueCallEndInfo);  
+        [in] struct EmcRescueCallEndInfo emcRescueCallEndInfo);
 }
 /** @} */

@@ -33,7 +33,7 @@ import ohos.hdi.ril.v1_3.Types;
 import ohos.hdi.ril.v1_4.Types;
 
 /**
- * @brief Defines the emergency rescue network status information.
+ * @brief Defines the emergency resuce network status information.
  */
 struct EmcRescueNetStatus {
     /**
@@ -42,13 +42,13 @@ struct EmcRescueNetStatus {
     int status;
 
     /**
-     * Emergency rescue network id.
+     * Emerngecy resuce network id.
      */
     int networkId;
 };
 
 /**
- * @brief Defines the emergency rescue network group information.
+ * @brief Defines the emergency resuce network group information.
  */
 struct EmcRescueNetGroup {
     /**
@@ -63,7 +63,7 @@ struct EmcRescueNetGroup {
 };
 
 /**
- * @brief Defines the emergency rescue short message information.
+ * @brief Defines the emergency resuce short message information.
  */
 struct EmcRescueMessage {
     /**
@@ -78,11 +78,11 @@ struct EmcRescueMessage {
 };
 
 /**
- * @brief Defines the emergency rescue network information.
+ * @brief Defines the emergency resuce network information.
  */
 struct EmcRescueNetInfo {
     /**
-     * Emergency resuce netowrk id.
+     * Emerngecy resuce network id.
      */
     int networkId;
 
@@ -97,27 +97,27 @@ struct EmcRescueNetInfo {
  */
 struct EmcRescueNetList {
     /**
-     * Total number.
+     * Total number
      */
     int num;
 
     /**
-     * Emergency rescue network list.
+     * emergency rescue network list
      */
     List<struct EmcRescueNetInfo> netInfoList;
 };
 
 /**
- * @brief Defines the emergency rescue call end indicator.
+ * @brief Defines the emergency rescue call end indicator
  */
 struct EmcRescueCallEndInfo {
     /**
-     * Call id.
+     * call id
      */
     int callId;
 
     /**
-     * Call error cause value.
+     * call error cause value
      */
     int cause;
 };
