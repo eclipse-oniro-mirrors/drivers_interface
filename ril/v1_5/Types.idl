@@ -52,12 +52,12 @@ struct EmcRescueNetStatus {
  */
 struct EmcRescueNetGroup {
     /**
-     * The manager UE id.
+     * the manager UE id.
      */
     int remoteId;
 
     /**
-     * Self id the cur UE.
+     * self id the cur UE.
      */
     int localId;
 };
@@ -67,7 +67,7 @@ struct EmcRescueNetGroup {
  */
 struct EmcRescueMessage {
     /**
-     * The device's id which send message.
+     * the device's id which send message.
      */
     int remoteId;
 

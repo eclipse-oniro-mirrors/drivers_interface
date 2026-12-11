@@ -161,7 +161,7 @@ import ohos.hdi.ril.v1_5.Types;
         [in] int rsrp);
 
     /**
-     * @brief Callback for reporting the emergency rescue network status.
+     * @brief Callback for reporting the emergency rescue network status
      *
      * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
      * For details, see {@link RilRadioResponseInfo}.
