@@ -1,0 +1,14 @@
+{
+  global:
+    extern "C++" {
+      OHOS::HDI::Pcie::V1_0::IPcieInterface::Get*;
+      OHOS::HDI::Pcie::V1_0::PcieInterfaceStub::~PcieInterfaceStub*;
+    };
+    _ZN4OHOS3HDI4Pcie4V1_017PcieInterfaceStubC1ERKNS_4sptrINS2_14IPcieInterfaceEEE;
+    _ZN4OHOS3HDI4Pcie4V1_017PcieInterfaceStubC2ERKNS_4sptrINS2_14IPcieInterfaceEEE;
+    _ZTVN4OHOS3HDI4Pcie4V1_017PcieInterfaceStubE;
+    _ZTTN4OHOS3HDI4Pcie4V1_017PcieInterfaceStubE;
+    _ZTCN4OHOS3HDI4Pcie4V1_017PcieInterfaceStubE*;
+  local:
+    *;
+};

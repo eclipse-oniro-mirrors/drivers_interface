@@ -26,4 +26,8 @@ hdi("pcie_interface") {
   no_other_header_files = true
   subsystem_name = "hdf"
   part_name = "drivers_interface_pcie"
+  if (!use_clang_coverage) {
+    client_version_script = "client.map"
+    server_version_script = "server.map"
+  }
 }
