@@ -20,6 +20,7 @@ hdi("hid_ddk") {
     "IHidDdk.idl",
   ]
   sequenceable_ext_deps = [ "bounds_checking_function:libsec_shared" ]
+  branch_protector_ret = "pac_ret"
   language = "cpp"
   mode = "ipc"
   subsystem_name = "hdf"
