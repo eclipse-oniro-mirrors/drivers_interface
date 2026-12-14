@@ -25,4 +25,8 @@ hdi("lpfence_cellfence") {
   language = "cpp"
   subsystem_name = "hdf"
   part_name = "drivers_interface_lpfence"
+  if (!use_clang_coverage) {
+    client_version_script = "lpfence_cellfence_proxy_1.0.map"
+    server_version_script = "lpfence_cellfence_stub_1.0.map"
+  }
 }

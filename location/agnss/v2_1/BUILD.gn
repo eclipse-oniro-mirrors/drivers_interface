@@ -27,4 +27,8 @@ hdi("location_agnss") {
   subsystem_name = "hdf"
   part_name = "drivers_interface_location_agnss"
   no_other_header_files = true
+  if (!use_clang_coverage) {
+    client_version_script = "location_agnss_proxy_2.1.map"
+    server_version_script = "location_agnss_stub_2.1.map"
+  }
 }
