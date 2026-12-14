@@ -557,6 +557,7 @@ CameraMetadata::~CameraMetadata()
 
 bool CameraMetadata::addEntry(uint32_t item, const void *data, size_t data_count)
 {
+    std::lock_guard<std::mutex> lockGuard(g_mtx);
     if (metadata_ == nullptr) {
         METADATA_ERR_LOG("metadata_ is null");
         return false;
@@ -632,8 +633,6 @@ void CameraMetadata::replace_metadata(common_metadata_header_t *newMetadata)
     if (metadata_ == newMetadata) {
         return;
     }
-
-    std::lock_guard<std::mutex> lockGuard(g_mtx);
     if (metadata_ != nullptr) {
         FreeCameraMetadataBuffer(metadata_);
     }
@@ -642,6 +641,7 @@ void CameraMetadata::replace_metadata(common_metadata_header_t *newMetadata)
 
 bool CameraMetadata::updateEntry(uint32_t tag, const void *data, size_t dataCount)
 {
+    std::lock_guard<std::mutex> lockGuard(g_mtx);
     if (metadata_ == nullptr) {
         METADATA_ERR_LOG("metadata_ is null");
         return false;
@@ -968,7 +968,11 @@ const char *CameraMetadata::GetCameraMetadataItemName(uint32_t item)
         const char* tagName = g_vendorTagImpl->GetVendorTagName(item);
 #else
         void* tagName = nullptr;
-        g_cameraVendorTagService->GetVendorTagName(item, tagName);
+        ret = g_cameraVendorTagService->GetVendorTagName(item, tagName);
+        if (ret != CAM_META_SUCCESS) {
+            METADATA_ERR_LOG("GetVendorTagName failed");
+            tagName = nullptr;
+        }
 #endif
         return reinterpret_cast<const char*>(tagName);
     }
@@ -1462,6 +1466,10 @@ int CameraMetadata::moveMetadataMemery(common_metadata_header_t *dst, camera_met
         METADATA_ERR_LOG("UpdateCameraMetadataItemSize GetMetadataData failed");
         return CAM_META_FAILURE;
     }
+    if ((uint64_t)itemToDelete->data.offset + dataBytes > dst->data_count) {
+        METADATA_ERR_LOG("offset and dataBytes exceed data_count");
+        return CAM_META_FAILURE;
+    }
     int32_t ret = CAM_META_SUCCESS;
     uint8_t *start = dstMetadataData + itemToDelete->data.offset;
     uint8_t *end = start + dataBytes;
@@ -1714,6 +1722,10 @@ std::string I64ItemToString(int32_t item, const camera_metadata_item_t entry)
 {
     std::string st = {};
     uint32_t count = entry.count;
+    if (count == 0) {
+        METADATA_ERR_LOG("I64ItemToString: count is zero");
+        return st;
+    }
     if (entry.data.i64 == nullptr) {
         METADATA_ERR_LOG("I64ItemToString: entry.data.i64 is null");
         return st;

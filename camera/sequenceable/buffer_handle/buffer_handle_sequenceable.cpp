@@ -44,6 +44,10 @@ BufferHandleSequenceable::BufferHandleSequenceable(const BufferHandle &bufferHan
 {
     auto newBufferHandle = NewBufferHandle(bufferHandle.reserveFds, bufferHandle.reserveInts);
     bufferHandleWrap_ = std::make_shared<BufferHandleWrap>(newBufferHandle);
+    if (bufferHandleWrap_->nativeBuffer_ == nullptr) {
+        HDI_CAMERA_LOGE("nativeBuffer_ is null");
+        FreeNativeBufferHandle(newBufferHandle);
+    }
 }
 
 BufferHandleSequenceable::BufferHandleSequenceable(BufferHandle *bufferHandle)
@@ -84,7 +88,12 @@ sptr<BufferHandleSequenceable> BufferHandleSequenceable::Unmarshalling(Parcel &p
     if (sequenceObj->bufferHandleWrap_ == nullptr) {
         return nullptr;
     }
-    sequenceObj->bufferHandleWrap_->nativeBuffer_ = NativeBuffer::Unmarshalling(parcel);
+    sptr<NativeBuffer> nativeBuffer = NativeBuffer::Unmarshalling(parcel);
+    if (nativeBuffer == nullptr) {
+        HDI_CAMERA_LOGE("NativeBuffer Unmarshalling failed");
+        return nullptr;
+    }
+    sequenceObj->bufferHandleWrap_->nativeBuffer_ = nativeBuffer;
     return sequenceObj;
 }
 
