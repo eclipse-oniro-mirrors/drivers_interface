@@ -100,7 +100,7 @@ enum AudioCategory {
     AUDIO_ULTRA_LOW_LAT    = 13,/**< Ultra-low-latency audio streaming, frame length shorter than AUDIO_MMAP_NOIRQ */
     AUDIO_IMMERSIVE_CALL   = 14,/**< Audio immersive */
     AUDIO_CAST             = 15,/**< Media split audio streaming */
-    AUDIO_CAST_VOIP        = 16,/**< voIP split audio streaming */
+    AUDIO_CAST_VOIP        = 16,/**< VOIP split audio streaming */
 };
 
 /**
