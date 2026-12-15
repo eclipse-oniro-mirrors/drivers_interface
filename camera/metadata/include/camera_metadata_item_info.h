@@ -798,7 +798,8 @@ static item_info_t g_ohosPostProcess[OHOS_CAMERA_EFFECT_END - OHOS_CAMERA_EFFECT
         OHOS_CAMERA_EFFECT_START] = {"isCameraPublic", META_TYPE_BYTE, 1},
     [OHOS_ABILITY_RAW_CAPTURE_SCENE_ZOOM_CAP -
         OHOS_CAMERA_EFFECT_START] = {"rawZoomCap", META_TYPE_FLOAT, -1},
-
+    [OHOS_ABILITY_BEAUTY_VIDEO_CALL_AUTO_DEFAULT_VALUE -
+        OHOS_CAMERA_EFFECT_START] = {"beautyVideoCallAutoDefaultValue", META_TYPE_BYTE, 1},
 };
 
 static item_info_t g_ohosCameraSecure[OHOS_CAMERA_SECURE_END - OHOS_CAMERA_SECURE_START] = {

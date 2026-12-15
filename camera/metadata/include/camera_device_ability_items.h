@@ -3020,6 +3020,13 @@ typedef enum camera_device_metadata_tag {
     OHOS_ABILITY_IS_CAMERA_PUBLIC,
     OHOS_ABILITY_RAW_CAPTURE_SCENE_ZOOM_CAP,
     /**
+     * ohos.ability.beauty.videoCallAutoDefaultValue [static, byte, public]
+     *
+     * camera device property, report current camera auto beauty value in video call scene
+     * (i.e. byte ...)
+     */
+    OHOS_ABILITY_BEAUTY_VIDEO_CALL_AUTO_DEFAULT_VALUE,
+    /**
      * ohos.camera.effectEnd
      *
      * camera effect end
@@ -3842,6 +3849,8 @@ enum CameraAppHint {
     OHOS_CAMERA_APP_HINT_AGGRESSIVE_RESOURCE = 1 << 1,
     OHOS_CAMERA_APP_HINT_SCAN_CODE = 1 << 2,
     OHOS_CAMERA_APP_HINT_LIVE_BROADCAST = 1 << 3,
+    OHOS_CAMERA_APP_HINT_INTELLI_CAPTURE_IN_PROGRESS = 1 << 4,
+    OHOS_CAMERA_APP_HINT_VIDEO_CALL_IN_PROGRESS = 1 << 5,
 };
 
 // OHOS_CAMERA_EFFECT_SUGGESTION_TYPE
