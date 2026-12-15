@@ -13,8 +13,9 @@
 
 import("//drivers/hdf_core/adapter/uhdf/hdi_small.gni")
 
-# L1-only NNRT V2.1 HDI headers. Only the headers artifact is built: no
-# generated IPC proxy, no v1.0/v2.0, no binder/devhost.
+# L1-only NNRT V2.1 HDI. hdi_small generates the passthrough proxy target
+# (libnnrt_gen_proxy_2.1) plus its IDL headers; it does not generate binder or
+# devhost stubs, nor the v1.0/v2.0 interfaces.
 hdi_small("nnrt_gen") {
   sources = [
     "//drivers/interface/nnrt/v2_1/INnrtDevice.idl",
