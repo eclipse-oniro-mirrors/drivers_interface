@@ -148,5 +148,22 @@ interface IThermalInterface {
      * @since 4.0
      */
     UnregisterFanCallback();
+
+    /**
+     * @brief Sets the fan speed as a duty-cycle percentage.
+     *
+     * The PWM node path and the raw full-scale value are owned by the
+     * driver-side HDI configuration; the caller only passes a percentage.
+     *
+     * @param duty Indicates the fan duty percentage, in the range 0 to 100.
+     *
+     * @return Returns <b>HDF_SUCCESS</b> if the operation is successful.
+     * @return Returns <b>HDF_ERR_INVALID_PARAM</b> if duty is out of range.
+     * @return Returns <b>HDF_ERR_NOT_SUPPORT</b> if no fan PWM node is configured.
+     * @return Returns a negative value if the node write fails.
+     *
+     * @since 5.0
+     */
+    SetFanSpeed([in] int duty);
 }
 /** @} */
