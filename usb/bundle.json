@@ -288,6 +288,48 @@
             "header_files": [],
             "header_base": "//drivers/interface/usb/ddk"
           }
+        },
+        {
+          "name": "//drivers/interface/usb/audio_ddk/v1_0:libaudio_ddk_proxy_1.0",
+          "header": {
+            "header_files": [],
+            "header_base": "//drivers/interface/usb/audio_ddk"
+          }
+        },
+        {
+          "name": "//drivers/interface/usb/audio_ddk/v1_0:libaudio_ddk_stub_1.0",
+          "header": {
+            "header_files": [],
+            "header_base": "//drivers/interface/usb/audio_ddk"
+          }
+        },
+        {
+          "name": "//drivers/interface/usb/network_ddk/v1_0:libnetwork_ddk_proxy_1.0",
+          "header": {
+            "header_files": [],
+            "header_base": "//drivers/interface/usb/network_ddk"
+          }
+        },
+        {
+          "name": "//drivers/interface/usb/network_ddk/v1_0:libnetwork_ddk_stub_1.0",
+          "header": {
+            "header_files": [],
+            "header_base": "//drivers/interface/usb/network_ddk"
+          }
+        },
+        {
+          "name": "//drivers/interface/usb/blockstorage_ddk/v1_0:libblockstorage_ddk_proxy_1.0",
+          "header": {
+            "header_files": [],
+            "header_base": "//drivers/interface/usb/blockstorage_ddk"
+          }
+        },
+        {
+          "name": "//drivers/interface/usb/blockstorage_ddk/v1_0:libblockstorage_ddk_stub_1.0",
+          "header": {
+            "header_files": [],
+            "header_base": "//drivers/interface/usb/blockstorage_ddk"
+          }
         }
       ]
     }

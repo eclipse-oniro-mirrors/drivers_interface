@@ -1,0 +1,126 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file NetworkPeripheralDdkTypes.idl
+ * @brief 定义网络 DDK 的 IPC 协议枚举、设备信息、统计和错误类型。
+ * @since 5.1
+ * @version 1.0
+ */
+
+package ohos.hdi.usb.network_ddk.v1_0;
+
+/**
+ * @brief USB 网络设备协议类型。
+ * @since 5.1
+ * @version 1.0
+ */
+enum NetworkProtocol : unsigned int {
+    NETWORK_PROTO_CDC_ECM  = 0,
+    NETWORK_PROTO_CDC_NCM  = 1,
+    NETWORK_PROTO_RNDIS    = 2,
+    // 预留的 MBIM 协议编码。
+    NETWORK_PROTO_CDC_MBIM = 3,
+    NETWORK_PROTO_UNKNOWN  = 0xFF,
+};
+
+/**
+ * @brief 设备身份与当前已确认属性的聚合快照。
+ * @since 5.1
+ * @version 1.0
+ */
+struct NetworkDeviceInfo {
+    // USB 厂商编号。
+    unsigned short vid;
+    // USB 产品编号。
+    unsigned short pid;
+    // 当前已确认的工作 MAC，固定 6 字节。
+    List<unsigned char> mac;
+    // 当前功能的控制接口号。
+    unsigned char  controlInterface;
+    // 与控制接口关联的数据接口号。
+    unsigned char  dataInterface;
+    // 完整帧上限，包含基础以太网头、不含 FCS。
+    unsigned int   maxFrameSize;
+    // ECM/NCM 使用的基础封装 MTU，单位为字节。
+    unsigned int   maxSegmentSize;
+    enum NetworkProtocol protocol;
+    // 设备及实现支持的公开能力位图。
+    unsigned int   capabilities;
+};
+
+/**
+ * @brief 服务端软件流量及错误计数。
+ * @since 5.1
+ * @version 1.0
+ */
+struct NetworkStats {
+    // 累计接收字节数，按原始完整帧计数。
+    unsigned long rxBytes;
+    // 实际完成发送的原始帧字节数，不含 NTB/RNDIS 封装。
+    unsigned long txBytes;
+    // 累计接收帧数。
+    unsigned long rxPackets;
+    // 累计实际发送完成的帧数。
+    unsigned long txPackets;
+    // USB 接收、拆帧及接收内存分配错误数。
+    unsigned long rxErrors;
+    // 实际发送相关错误数。
+    unsigned long txErrors;
+    // 等待接收队列满时丢弃的新帧数。
+    unsigned long rxDropped;
+    // 异步发送接受后舍弃的帧数。
+    unsigned long txDropped;
+};
+
+/**
+ * @brief 最近记录的错误诊断。
+ * @since 5.1
+ * @version 1.0
+ */
+struct NetworkErrorDetail {
+    // 公开错误类别。
+    int errorCode;
+    // 相应操作记录的原始错误值；USB 传输路径保留 errno。
+    int nativeError;
+    // 可读诊断文本。
+    String description;
+    enum NetworkProtocol protocol;
+};
+
+/**
+ * @brief 服务设备引用，供 IPC 请求定位当前打开实例。
+ * @since 5.1
+ * @version 1.0
+ */
+struct NetworkDdkDevice {
+    /** 本次 USB 枚举对应的设备标识。 */
+    unsigned long deviceId;
+};
+
+/** 连接与监听的组合快照；监听独立于数据 Start/Stop。 */
+struct NetworkLinkStateInfo {
+    // 连接状态：0 断开、1 连接、2 未知。
+    unsigned int linkState;
+    // 监听状态：0 运行、1 失效；与连接状态分别解释。
+    unsigned int monitorState;
+};
+
+/** 客户端等待结果。空闲超时继续等待，停止时回到本地休眠。 */
+enum NetworkReadState : unsigned int {
+    NETWORK_READ_CONTINUE = 0,
+    NETWORK_READ_READY = 1,
+    NETWORK_READ_STOPPED = 2,
+};

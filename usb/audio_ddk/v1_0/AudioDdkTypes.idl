@@ -1,0 +1,115 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file AudioDdkTypes.idl
+ *
+ * @brief 定义 Audio DDK IPC 使用的枚举和数据结构。
+ *
+ * @since 5.1
+ * @version 1.0
+ */
+
+package ohos.hdi.usb.audio_ddk.v1_0;
+
+/**
+ * @brief USB 设备地址，由总线号和设备地址共同标识设备。
+ *
+ * @since 5.1
+ * @version 1.0
+ */
+struct AudioDdkDevice {
+    /** USB 总线号。 */
+    unsigned int busNum;
+    /** USB 设备地址。 */
+    unsigned int devAddr;
+};
+
+/**
+ * @brief 整数 PCM 样本格式及存储容器。
+ *
+ * 多字节样本采用 UAC 小端排列；AUDIO_PCM_24_IN32 使用 32 位容器的高 24 位保存有效数据，低 8 位为 0。
+ *
+ * @since 5.1
+ * @version 1.0
+ */
+enum AudioPcmFormat {
+    AUDIO_PCM_S8 = 0,
+    AUDIO_PCM_U8,
+    AUDIO_PCM_16,
+    AUDIO_PCM_24_PACKED,
+    AUDIO_PCM_24_IN32,
+    AUDIO_PCM_32,
+};
+
+/**
+ * @brief 一套完整音频配置；字段含义与公开 C API 保持一致。
+ *
+ * @since 5.1
+ * @version 1.0
+ */
+struct AudioParamsInfo {
+    unsigned int sampleRate;         /**< 采样率，单位为 Hz。 */
+    unsigned char channels;          /**< 交错 PCM 的逻辑声道数。 */
+    enum AudioPcmFormat format;      /**< 整数 PCM 格式及存储容器。 */
+    unsigned char direction;         /**< 方向：0 为播放，1 为采集。 */
+    unsigned char endpoint;          /**< USB 等时端点地址。 */
+    unsigned short maxPacketSize;    /**< 每服务间隔的最大有效传输字节数。 */
+};
+
+/**
+ * @brief UAC 定点音量的单段量程，单位为 1/256 dB。
+ *
+ * @since 5.1
+ * @version 1.0
+ */
+struct AudioVolumeRange {
+    short min;         /**< 最小有限音量，单位为 1/256 dB。 */
+    short max;         /**< 最大有限音量，单位为 1/256 dB。 */
+    unsigned short step; /**< 设备声明的调整步进，单位为 1/256 dB。 */
+};
+
+/**
+ * @brief 所选方向和控制声道的音量、静音能力。
+ *
+ * @since 5.1
+ * @version 1.0
+ */
+struct AudioControlCapabilities {
+    boolean volumeReadable;
+    boolean volumeWritable;
+    boolean muteReadable;
+    boolean muteWritable;
+};
+
+/**
+ * @brief 真实时钟源的标识、控制能力与名称。
+ *
+ * @since 5.1
+ * @version 1.0
+ */
+struct AudioClockSourceInfo {
+    unsigned char clockId;           /**< 设备真实时钟源 ID。 */
+    unsigned char controls;          /**< 保留 Clock Source 的真实 bmControls 字段。 */
+    unsigned char[] clockName;       /**< 时钟源名称。 */
+};
+
+/** 内部等待读取的正常结束状态，由客户端 C API 转换为交付动作。 */
+enum AudioCaptureReadState {
+    CAPTURE_READ_DATA = 0,
+    CAPTURE_READ_STOPPED = 1,
+    CAPTURE_READ_INTERRUPTED = 2,
+    CAPTURE_READ_CONTINUE = 3,
+};
