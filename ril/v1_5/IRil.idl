@@ -99,6 +99,86 @@ interface IRil extends ohos.hdi.ril.v1_4.IRil {
     [oneway] SetPrimarySlot([in] int slotId, [in] int serialId);
 
     /**
+    * @brief power on/off emergency rescue mode to modem
+    *
+    * @param slotId   Card slot ID.
+    * @param serialId Serial ID of a request.
+    * @param state    1: enable, 0:disable
+    *
+    * @return Returns <b>0</b> if the operation is successful.
+    * @return Returns a non-0 value if the operation fails.
+    *
+    * @since 7.1
+    * @version 1.0
+    */
+    [oneway] EnableEmcRescue([in] int slotId, [in] int serialId, [in] int state);
+
+    /**
+    * @brief enable/disable search emergency rescue net
+    *
+    * @param slotId   Card slot ID.
+    * @param serialId Serial ID of a request.
+    * @param state    1: enable, 0:disable
+    *
+    * @return Returns <b>0</b> if the operation is successful.
+    * @return Returns a non-0 value if the operation fails.
+    *
+    * @since 7.1
+    * @version 1.0
+    */
+    [oneway] EnableEmcRescueNetworkSearch([in] int slotId, [in] int serialId, [in] int state);
+
+    /**
+    * @brief start/stop emergency rescue service
+    *
+    * @param slotId   Card slot ID.
+    * @param serialId Serial ID of a request.
+    * @param ueId     the ue id
+    * @param state    1: start service, 0: stop service
+    *
+    * @return Returns <b>0</b> if the operation is successful.
+    * @return Returns a non-0 value if the operation fails.
+    *
+    * @since 7.1
+    * @version 1.0
+    */
+    [oneway] StartEmcRescueService([in] int slotId, [in] int serialId, [in] long ueId, [in] int state);
+
+    /**
+    * @brief config emergency rescue rsrp report
+    *
+    * @param slotId    Card slot ID.
+    * @param serialId  Serial ID of a request.
+    * @param enable    1: enable, 0: disable
+    * @param chgThresh When rsrp changes more than chgThresh, report once.for example:
+    * cur rsrp = -100, chgThresh = 3, report when rsrp > -97 or rsrp < -103
+    *
+    *
+    * @return Returns <b>0</b> if the operation is successful.
+    * @return Returns a non-0 value if the operation fails.
+    *
+    * @since 7.1
+    * @version 1.0
+    */
+    [oneway] ConfigEmcRescueRsrpReport([in] int slotId, [in] int serialId, [in] int enable, [in] int chgThresh);
+
+    /**
+    * @brief send emergency rescue short message
+    *
+    * @param slotId    Card slot ID.
+    * @param serialId  Serial ID of a request.
+    * @param remoteId  The destination device id
+    * @param message   The short messasge
+    *
+    * @return Returns <b>0</b> if the operation is successful.
+    * @return Returns a non-0 value if the operation fails.
+    *
+    * @since 7.1
+    * @version 1.0
+    */
+    [oneway] SendEmcRescueMessage([in] int slotId, [in] int serialId, [in] int remoteId, [in] String message);
+
+    /**
      * @brief Opens the logical channel with port of the application protocol data unit (APDU).
      *
      * @param slotId Card slot ID.

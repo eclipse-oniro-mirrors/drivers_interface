@@ -79,5 +79,161 @@ import ohos.hdi.ril.v1_5.Types;
      * @version 1.0
      */
     [oneway] SetPrimarySlotResponse([in] struct RilRadioResponseInfo responseInfo);
+
+    /**
+     * @brief Callback for the response of enable/disable emergency rescue.
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] EnableEmcRescueResponse([in] struct RilRadioResponseInfo responseInfo);
+
+    /**
+     * @brief Callback for the response of search emergency rescue net
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] EnableEmcRescueNetworkSearchResponse([in] struct RilRadioResponseInfo responseInfo);
+
+    /**
+     * @brief Callback for the response of start/stop HiD2D service.
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] StartEmcRescueServiceResponse([in] struct RilRadioResponseInfo responseInfo);
+
+    /**
+     * @brief Callback for the response of config HiD2D rsrp report.
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] ConfigEmcRescueRsrpReportResponse([in] struct RilRadioResponseInfo responseInfo);
+
+    /**
+     * @brief Callback for the response of send HiD2D message.
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] SendEmcRescueMessageResponse([in] struct RilRadioResponseInfo responseInfo);
+
+    /**
+     * @brief Callback for reporting the emergency rescue network list that have been searched
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     * @param netList The emergency resuce network list.For details, see {@link EmcRescueNetList}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] EmcRescueNetListNotify([in] struct RilRadioResponseInfo responseInfo, [in] EmcRescueNetList netList);
+
+    /**
+     * @brief Callback for reporting the emergency rescue signal rsrp
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     * @param rsrp The emergency resuce signal quality.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] EmcRescueRsrpNotify([in] struct RilRadioResponseInfo responseInfo,
+        [in] int rsrp);
+
+    /**
+     * @brief Callback for reporting the emergency rescue network status
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     * @param emcRescueNetStatus Net status info. For details, see {@link EmcRescueNetStatus}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] EmcRescueNetStatusNotify([in] struct RilRadioResponseInfo responseInfo,
+        [in] struct EmcRescueNetStatus emcRescueNetStatus);
+
+    /**
+     * @brief Callback for reporting the emergency rescue net group info
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     * @param emcRescueNetGroup Net group info. For details, see {@link EmcRescueNetGroup}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] EmcRescueNetGroupNotify([in] struct RilRadioResponseInfo responseInfo,
+        [in] struct EmcRescueNetGroup emcRescueNetGroup);
+
+    /**
+     * @brief Callback for reporting the new emergency rescue message
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     * @param emcRescueMessage New message info. For details, see {@link EmcRescueMessage}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] NewEmcRescueMessageNotify([in] struct RilRadioResponseInfo responseInfo,
+        [in] struct EmcRescueMessage emcRescueMessage);
+
+    /**
+     * @brief Callback for reporting the emergency rescue service state
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     * @param state The emergency resuce service state: 0 celluar_mode, 1 emergency rescue mode.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] EmcRescueStateNotify([in] struct RilRadioResponseInfo responseInfo,
+        [in] int state);
+
+    /**
+     * @brief Callback for reporting the cellular signal detected
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] EmcRescueCellularDetectedNotify([in] struct RilRadioResponseInfo responseInfo);
+
+    /**
+     * @brief Callback for reporting the call end info
+     *
+     * @param responseInfo Common response information, such as the card slot ID and request sequence ID.
+     * For details, see {@link RilRadioResponseInfo}.
+     * @param emcRescueCallEndInfo Call end info. For details, see {@link EmcRescueCallEndInfo}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    [oneway] EmcRescueCallEndNotify([in] struct RilRadioResponseInfo responseInfo,
+        [in] struct EmcRescueCallEndInfo emcRescueCallEndInfo);
 }
 /** @} */
