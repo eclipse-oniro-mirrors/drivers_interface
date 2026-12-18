@@ -158,6 +158,12 @@ bool MetadataUtils::EncodeCameraMetadata(const std::shared_ptr<CameraMetadata> &
 static void ReadMetadataDataFromVecUInt8(int32_t &index, camera_metadata_item_t &entry,
     const std::vector<uint8_t>& cameraAbility)
 {
+    int32_t needBytes = static_cast<int32_t>(entry.count) * static_cast<int32_t>(sizeof(uint8_t));
+    if (index < 0 || index > static_cast<int32_t>(cameraAbility.size()) - needBytes) {
+        entry.data.u8 = nullptr;
+        METADATA_ERR_LOG("insufficient readable memory size");
+        return;
+    }
     entry.data.u8 = new(std::nothrow) uint8_t[entry.count];
     if (entry.data.u8 != nullptr) {
         for (size_t i = 0; i < entry.count; i++) {
@@ -169,6 +175,12 @@ static void ReadMetadataDataFromVecUInt8(int32_t &index, camera_metadata_item_t 
 static void ReadMetadataDataFromVecInt32(int32_t &index, camera_metadata_item_t &entry,
     const std::vector<uint8_t>& cameraAbility)
 {
+    int32_t needBytes = static_cast<int32_t>(entry.count) * static_cast<int32_t>(sizeof(int32_t));
+    if (index < 0 || index > static_cast<int32_t>(cameraAbility.size()) - needBytes) {
+        entry.data.i32 = nullptr;
+        METADATA_ERR_LOG("insufficient readable memory size");
+        return;
+    }
     entry.data.i32 = new(std::nothrow) int32_t[entry.count];
     if (entry.data.i32 != nullptr) {
         for (size_t i = 0; i < entry.count; i++) {
@@ -180,6 +192,12 @@ static void ReadMetadataDataFromVecInt32(int32_t &index, camera_metadata_item_t 
 static void ReadMetadataDataFromVecUInt32(int32_t &index, camera_metadata_item_t &entry,
     const std::vector<uint8_t>& cameraAbility)
 {
+    int32_t needBytes = static_cast<int32_t>(entry.count) * static_cast<int32_t>(sizeof(uint32_t));
+    if (index < 0 || index > static_cast<int32_t>(cameraAbility.size()) - needBytes) {
+        entry.data.ui32 = nullptr;
+        METADATA_ERR_LOG("insufficient readable memory size");
+        return;
+    }
     entry.data.ui32 = new(std::nothrow) uint32_t[entry.count];
     if (entry.data.ui32 != nullptr) {
         for (size_t i = 0; i < entry.count; i++) {
@@ -191,6 +209,12 @@ static void ReadMetadataDataFromVecUInt32(int32_t &index, camera_metadata_item_t
 static void ReadMetadataDataFromVecFloat(int32_t &index, camera_metadata_item_t &entry,
     const std::vector<uint8_t>& cameraAbility)
 {
+    int32_t needBytes = static_cast<int32_t>(entry.count) * static_cast<int32_t>(sizeof(float));
+    if (index < 0 || index > static_cast<int32_t>(cameraAbility.size()) - needBytes) {
+        entry.data.f = nullptr;
+        METADATA_ERR_LOG("insufficient readable memory size");
+        return;
+    }
     entry.data.f = new(std::nothrow) float[entry.count];
     if (entry.data.f != nullptr) {
         for (size_t i = 0; i < entry.count; i++) {
@@ -202,6 +226,12 @@ static void ReadMetadataDataFromVecFloat(int32_t &index, camera_metadata_item_t 
 static void ReadMetadataDataFromVecInt64(int32_t &index, camera_metadata_item_t &entry,
     const std::vector<uint8_t>& cameraAbility)
 {
+    int32_t needBytes = static_cast<int32_t>(entry.count) * static_cast<int32_t>(sizeof(int64_t));
+    if (index < 0 || index > static_cast<int32_t>(cameraAbility.size()) - needBytes) {
+        entry.data.i64 = nullptr;
+        METADATA_ERR_LOG("insufficient readable memory size");
+        return;
+    }
     entry.data.i64 = new(std::nothrow) int64_t[entry.count];
     if (entry.data.i64 != nullptr) {
         for (size_t i = 0; i < entry.count; i++) {
@@ -213,6 +243,12 @@ static void ReadMetadataDataFromVecInt64(int32_t &index, camera_metadata_item_t 
 static void ReadMetadataDataFromVecDouble(int32_t &index, camera_metadata_item_t &entry,
     const std::vector<uint8_t>& cameraAbility)
 {
+    int32_t needBytes = static_cast<int32_t>(entry.count) * static_cast<int32_t>(sizeof(double));
+    if (index < 0 || index > static_cast<int32_t>(cameraAbility.size()) - needBytes) {
+        entry.data.d = nullptr;
+        METADATA_ERR_LOG("insufficient readable memory size");
+        return;
+    }
     entry.data.d = new(std::nothrow) double[entry.count];
     if (entry.data.d != nullptr) {
         for (size_t i = 0; i < entry.count; i++) {
@@ -388,10 +424,6 @@ void MetadataUtils::DecodeCameraMetadata(MessageParcel &data, std::shared_ptr<Ca
     }
 
     metadata = std::make_shared<CameraMetadata>(itemCapacity, dataCapacity);
-    if (metadata == nullptr) {
-        METADATA_ERR_LOG("CameraMetadata::Unmarshalling metadata is nullptr");
-        return;
-    }
     ReadCameraMetadata(data, metadata->get(), tagCount);
 }
 
@@ -576,9 +608,10 @@ int MetadataUtils::copyDecodeFromStringMem(common_metadata_header_t *meta, char 
     char *decodeMetadataData, uint32_t totalLen)
 {
     if (meta->data_count != 0) {
-        IF_COND_PRINT_MSG_AND_RETURN(
-            totalLen < static_cast<uint32_t>(((decodeData - decodeMetadataData) + meta->data_count)),
-            "MetadataUtils::DecodeFromString Failed at data copy")
+        if (totalLen < static_cast<uint32_t>(((decodeData - decodeMetadataData) + meta->data_count))) {
+            METADATA_ERR_LOG("MetadataUtils::DecodeFromString Failed at data copy");
+            return CAM_META_FAILURE;
+        }
         uint8_t *metaMetadataData = GetMetadataData(meta);
         int32_t ret;
         if (metaMetadataData == nullptr) {
@@ -586,9 +619,10 @@ int MetadataUtils::copyDecodeFromStringMem(common_metadata_header_t *meta, char 
             return CAM_META_FAILURE;
         }
         ret = memcpy_s(metaMetadataData, meta->data_count, decodeData, meta->data_count);
-
-        IF_COND_PRINT_MSG_AND_RETURN(ret != EOK,
-            "MetadataUtils::DecodeFromString Failed to copy memory for item data field")
+        if (ret != EOK) {
+            METADATA_ERR_LOG("MetadataUtils::DecodeFromString Failed to copy memory for item data field");
+            return CAM_META_FAILURE;
+        }
         decodeData += meta->data_count;
         return CAM_META_SUCCESS;
     }
@@ -747,6 +781,8 @@ bool MetadataUtils::ReadMetadata(camera_metadata_item_t &entry, MessageParcel &d
         case META_TYPE_RATIONAL:
             ReadMetadataRational(entry, data);
             break;
+        default:
+            METADATA_ERR_LOG("ReadMetadata: invalid data_type %{public}u", entry.data_type);
     }
     return true;
 }
