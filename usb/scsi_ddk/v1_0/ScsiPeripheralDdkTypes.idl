@@ -17,8 +17,8 @@
  * @addtogroup HdiScsiDdk
  * @{
  *
- * @brief 提供 SCSI DDK HDI 使用的宏、枚举和\n
- * 数据结构。
+ * @brief Provides SCSI DDK types and declares the macros, enumerated variables, and\n
+ * data structures required by the SCSI DDK APIs.
  *
  * @since 5.1
  * @version 1.0
@@ -27,7 +27,7 @@
 /**
  * @file ScsiPeripheralDdkTypes.idl
  *
- * @brief 声明 SCSI DDK HDI 使用的枚举、结构和常量。
+ * @brief Provides the enumerated variables, structures, and macros used in SCSI DDK APIs.
  *
  * @since 5.1
  * @version 1.0
@@ -36,345 +36,225 @@
 package ohos.hdi.usb.scsi_ddk.v1_0;
 
 /**
- * @brief 应用自行组织的通用 SCSI 请求参数。
+ * @brief Opaque SCSI device structure.
+ *
+ * @since 5.1
+ * @version 1.0
+ */
+struct ScsiPeripheralDevice {
+    /** File descriptor for device. */
+    int devFd;
+    /** File descriptor for mmap. */
+    int memMapFd;
+    /** Logical block length in bytes. */
+    unsigned int lbLength;
+};
+
+/**
+ * @brief Request parameters.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralRequest {
-    /** 应用准备的命令字节。 */
+    /** Command descriptor block. */
     unsigned char[] commandDescriptorBlock;
-    /** 数据传输方向，取值与 Linux SG_IO 的方向常量一致。 */
+    /** Data transfer direction. */
     int dataTransferDirection;
-    /** 共享映射总大小，单位为字节。 */
+    /** Buffer size. */
     unsigned int memMapSize;
-    /** 本次数据在共享映射内的字节偏移。 */
-    unsigned int offset;
-    /** 本次数据阶段使用的字节数。 */
-    unsigned int bufferLength;
-    /** 命令超时，单位为毫秒。 */
+    /** Timeout(unit: millisec). */
     unsigned int timeout;
 };
 
 /**
- * @brief 命令响应字段；设备执行结果由应用根据状态和 Sense 判断。
+ * @brief Response parameters.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralResponse {
-    /** 本次有效 Sense 数据，实际长度由 sbLenWr 给出。 */
+    /** Sense data. */
     unsigned char[] senseData;
-    /** 设备返回的 SCSI 命令完成状态。 */
+    /** The status at completion of the call, such as good, busy, or timeout. */
     unsigned char status;
-    /** 经过移位和掩码处理的 SCSI 状态值。 */
+    /** Shifted, masked scsi status. */
     unsigned char maskedStatus;
-    /** 可选的 SCSI 消息状态。 */
+    /** Messaging level data (optional). */
     unsigned char msgStatus;
-    /** senseData 中本次有效 Sense 的字节数。 */
+    /** Byte count actually written to sbp. */
     unsigned char sbLenWr;
-    /** Linux 主机侧完成状态，按底层语义区分收发错误和设备响应。 */
+    /** Errors from host adapter. */
     unsigned short hostStatus;
-    /** Linux 软件驱动完成标记，可能包含 DRIVER_SENSE 等诊断标志。 */
+    /** Errors from software driver. */
     unsigned short driverStatus;
-    /** 底层报告的剩余字节数，即请求长度减去实际传输长度。 */
+    /** Dxfer_len - actual_transferred. */
     int resId;
-    /** 底层报告的命令耗时，单位为毫秒。 */
+    /** Time taken by cmd (unit: millisec). */
     unsigned int duration;
-    /** 本次数据阶段实际传输的字节数。 */
-    unsigned int transferredLength;
+    /** byte length of actual transferred data. */
+    int transferredLength;
 };
 
 /**
- * @brief Read10 和 Write10 的请求参数。
+ * @brief Request parameters for read/write.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralIORequest {
-    /** 起始逻辑块地址。 */
+    /** Starting with the logical block. */
     unsigned int lbAddress;
-    /** 连续传输的逻辑块数；字节缓冲范围由 data 单独描述。 */
+    /** Number of contiguous logical blocks that shall be read. */
     unsigned short transferLength;
-    /** 命令控制字节。 */
+    /** Control byte. */
     unsigned char control;
-    /** 命令第 1 字节的控制标志，由应用填写。 */
+    /** Byte 1 of the CDB. */
     unsigned char byte1;
-    /** 命令第 6 字节的控制标志，由应用填写。 */
+    /** Byte 6 of the CDB. */
     unsigned char byte6;
-    /** 共享映射总大小，单位为字节。 */
+    /** Buffer size. */
     unsigned int memMapSize;
-    /** 本次数据在共享映射内的字节偏移。 */
-    unsigned int offset;
-    /** 本次数据阶段使用的字节数。 */
-    unsigned int bufferLength;
-    /** 命令超时，单位为毫秒。 */
+    /** Timeout(unit: millisec). */
     unsigned int timeout;
 };
 
 /**
- * @brief 逻辑单元就绪查询参数。
+ * @brief SCSI test unit ready request.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralTestUnitReadyRequest {
-    /** 命令控制字节。 */
+    /** Control byte. */
     unsigned char control;
-    /** 命令超时，单位为毫秒。 */
+    /** Timeout(unit: millisec). */
     unsigned int timeout;
 };
 
 /**
- * @brief 标准 Inquiry 或 VPD 扩展页查询参数。
+ * @brief SCSI inquiry request.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralInquiryRequest {
-    /** 待查询的页码；标准 Inquiry 使用 0，VPD 查询由应用指定。 */
+    /** Page code. */
     unsigned char pageCode;
-    /** 本次允许接收的数据字节上限。 */
+    /** Allocation length. */
     unsigned short allocationLength;
-    /** 命令控制字节。 */
+    /** Control byte. */
     unsigned char control;
-    /** 命令第 1 字节的控制标志，由应用填写。 */
+    /** Byte 1 of the CDB. */
     unsigned char byte1;
-    /** 共享映射总大小，单位为字节。 */
+    /** Buffer size. */
     unsigned int memMapSize;
-    /** 本次数据在共享映射内的字节偏移。 */
-    unsigned int offset;
-    /** 命令超时，单位为毫秒。 */
+    /** Timeout(unit: millisec). */
     unsigned int timeout;
 };
 
 /**
- * @brief Inquiry 原始数据及标准查询的身份字段。
+ * @brief SCSI inquiry data.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralInquiryInfo {
-    /** 外围设备类型。 */
+    /** Peripheral device type. */
     unsigned char deviceType;
-    /** 标准 Inquiry 返回的厂商标识。 */
+    /** Vendor identification. */
     unsigned char[] idVendor;
-    /** 标准 Inquiry 返回的产品标识。 */
+    /** Product identification. */
     unsigned char[] idProduct;
-    /** 标准 Inquiry 返回的产品版本。 */
+    /** Product revision. */
     unsigned char[] revProduct;
 };
 
 /**
- * @brief ReadCapacity10 容量查询参数。
+ * @brief SCSI read capacity request.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralReadCapacityRequest {
-    /** 逻辑块地址。 */
+    /** Logical block address. */
     unsigned int lbAddress;
-    /** 命令控制字节。 */
+    /** Control byte. */
     unsigned char control;
-    /** 命令第 8 字节的控制标志。 */
+    /** Byte 8 of the CDB. */
     unsigned char byte8;
-    /** 命令超时，单位为毫秒。 */
+    /** Timeout(unit: millisec). */
     unsigned int timeout;
 };
 
 /**
- * @brief ReadCapacity10 返回的容量字段。
+ * @brief SCSI read capacity data.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralCapacityInfo {
-    /** 返回的最后一个逻辑块地址；总块数由应用按该值加一计算。 */
+    /** Returned logical block address. */
     unsigned int lbAddress;
-    /** 每个逻辑块的字节数。 */
+    /** Logical block length in bytes. */
     unsigned int lbLength;
 };
 
 /**
- * @brief 显式 RequestSense 查询参数。
+ * @brief SCSI request sense request.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralRequestSenseRequest {
-    /** 本次允许接收的数据字节上限。 */
+    /** Allocation length. */
     unsigned char allocationLength;
-    /** 命令控制字节。 */
+    /** Control byte. */
     unsigned char control;
-    /** 命令第 1 字节的控制标志，由应用填写。 */
+    /** Byte 1 of the CDB. */
     unsigned char byte1;
-    /** 命令超时，单位为毫秒。 */
+    /** Timeout(unit: millisec). */
     unsigned int timeout;
 };
 
 /**
- * @brief Sense 中的信息、命令特定信息和 Sense 键特定信息。
+ * @brief Basic sense data of Information、Command-specific information、Sense key specific.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralBasicSenseInfo {
-    /** Sense 响应格式码。 */
+    /** Response code. */
     unsigned char responseCode;
-    /** 信息字段是否有效。 */
+    /** Information valid bit. */
     boolean valid;
-    /** Sense 信息字段或对应描述符中的值。 */
+    /** Information sense data descriptor. */
     unsigned long information;
-    /** Sense 命令特定信息字段或对应描述符中的值。 */
+    /** Command-specific information sense data descriptor. */
     unsigned long commandSpecific;
-    /** Sense 键特定信息是否有效。 */
+    /** Sense key specific valid bit. */
     boolean sksv;
-    /** Sense 键特定信息字段或对应描述符中的值。 */
+    /** Sense key specific sense data descriptor. */
     unsigned int senseKeySpecific;
 };
 
 /**
- * @brief Verify10 无数据阶段校验参数。
+ * @brief SCSI verify request.
  *
  * @since 5.1
  * @version 1.0
  */
 struct ScsiPeripheralVerifyRequest {
-    /** 起始逻辑块地址。 */
+    /** Starting with the logical block. */
     unsigned int lbAddress;
-    /** 需要校验的连续逻辑块数。 */
+    /** Number of contiguous logical blocks that shall be verify. */
     unsigned short verificationLength;
-    /** 命令控制字节。 */
+    /** Control byte. */
     unsigned char control;
-    /** 命令第 1 字节的控制标志，由应用填写。 */
+    /** Byte 1 of the CDB. */
     unsigned char byte1;
-    /** 命令第 6 字节的控制标志，由应用填写。 */
+    /** Byte 6 of the CDB. */
     unsigned char byte6;
-    /** 命令超时，单位为毫秒。 */
-    unsigned int timeout;
-};
-
-/**
- * @brief Read16 和 Write16 的请求参数。
- *
- * @since 5.1
- * @version 1.1
- */
-struct ScsiPeripheralIO16Request {
-    /** 64 位起始逻辑块地址。 */
-    unsigned long lbAddress;
-    /** 32 位连续逻辑块数；为 0 时命令不传输数据。 */
-    unsigned int transferLength;
-    /** 命令控制字节。 */
-    unsigned char control;
-    /** 命令第 1 字节的 RDPROTECT/WRPROTECT、DPO、FUA 标志，按应用填写的值下发。 */
-    unsigned char byte1;
-    /** 命令第 14 字节，包含 GROUP NUMBER 等控制字段。 */
-    unsigned char byte14;
-    /** 共享映射总大小，单位为字节。 */
-    unsigned int memMapSize;
-    /** 本次数据在共享映射内的字节偏移。 */
-    unsigned int offset;
-    /** 本次数据阶段使用的字节数。 */
-    unsigned int bufferLength;
-    /** 命令超时，单位为毫秒。 */
-    unsigned int timeout;
-};
-
-/**
- * @brief ReadCapacity16 容量查询参数。
- *
- * @since 5.1
- * @version 1.1
- */
-struct ScsiPeripheralReadCapacity16Request {
-    /** 命令控制字节。 */
-    unsigned char control;
-    /** 命令超时，单位为毫秒。 */
-    unsigned int timeout;
-};
-
-/**
- * @brief ReadCapacity16 返回的容量字段。
- *
- * @since 5.1
- * @version 1.1
- */
-struct ScsiPeripheralCapacity16Info {
-    /** 64 位最后逻辑块地址；总块数由应用按该值加一计算。 */
-    unsigned long returnedLba;
-    /** 每个逻辑块的字节数。 */
-    unsigned int lbLength;
-};
-
-/**
- * @brief Verify16 无数据阶段校验参数。
- *
- * @since 5.1
- * @version 1.1
- */
-struct ScsiPeripheralVerify16Request {
-    /** 64 位起始逻辑块地址。 */
-    unsigned long lbAddress;
-    /** 32 位连续校验块数；为 0 时不校验逻辑块。 */
-    unsigned int verificationLength;
-    /** 命令控制字节。 */
-    unsigned char control;
-    /** 命令第 1 字节的 VRPROTECT、BYTCHK 标志，由应用按无数据模式准备并原样下发。 */
-    unsigned char byte1;
-    /** 命令超时，单位为毫秒。 */
-    unsigned int timeout;
-};
-
-/**
- * @brief 逻辑单元缓存同步请求参数。
- *
- * @since 5.1
- * @version 1.1
- */
-struct ScsiPeripheralSyncCacheRequest {
-    /** 缓存同步命令第 1 字节；第 1 位为 IMMED，第 2 位为设备支持时使用的 SYNC_NV。 */
-    unsigned char byte1;
-    /** 命令控制字节。 */
-    unsigned char control;
-    /** 命令超时，单位为毫秒。 */
-    unsigned int timeout;
-};
-
-/**
- * @brief Unmap 逻辑块空间释放参数。
- *
- * @since 5.1
- * @version 1.1
- */
-struct ScsiPeripheralUnmapRequest {
-    /** 命令第 1 字节，第 0 位为 ANCHOR。 */
-    unsigned char byte1;
-    /** 命令控制字节。 */
-    unsigned char control;
-    /** 共享映射的总大小，单位为字节。 */
-    unsigned int memMapSize;
-    /** Unmap 参数列表在共享映射内的字节偏移。 */
-    unsigned int offset;
-    /** Unmap 参数列表的实际字节数，服务端按此长度原样发送。 */
-    unsigned int bufferLength;
-    /** 命令超时，单位为毫秒。 */
-    unsigned int timeout;
-};
-
-/**
- * @brief 设备启动、停止、介质装载或弹出请求参数。
- *
- * @since 5.1
- * @version 1.1
- */
-struct ScsiPeripheralStartStopRequest {
-    /** 命令第 1 字节，第 0 位 IMMED 控制是否立即返回。 */
-    unsigned char byte1;
-    /** 命令第 4 字节；第 0 位为 START，第 1 位为 LOEJ，第 2 位为 NO_FLUSH，第 4 至 7 位为电源条件。 */
-    unsigned char byte4;
-    /** 命令控制字节。 */
-    unsigned char control;
-    /** 命令超时，单位为毫秒。 */
+    /** Timeout(unit: millisec). */
     unsigned int timeout;
 };
