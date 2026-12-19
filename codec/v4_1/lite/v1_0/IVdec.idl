@@ -221,7 +221,7 @@ interface IVdec {
      * @version 1.0
      */
     GetParam([in] unsigned int handle, [in] enum VdecParamType paramType,
-             [out] union VdecParamInfo paramInfo);
+             [out] struct VdecParamInfo paramInfo);
 
     /**
      * @brief Sets one decode parameter of the decode channel.
@@ -239,7 +239,7 @@ interface IVdec {
      * @version 1.0
      */
     SetParam([in] unsigned int handle, [in] enum VdecParamType paramType,
-             [in] union VdecParamInfo paramInfo);
+             [in] struct VdecParamInfo paramInfo);
 
     /**
      * @brief Queries the decode capabilities of the current chip.
