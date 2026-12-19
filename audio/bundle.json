@@ -14,6 +14,7 @@
       "subsystem": "hdf",
       "adapted_system_type": [
         "small",
+        "mini",
         "standard"
       ],
       "features": [
@@ -37,7 +38,8 @@
           "//drivers/interface/audio/effect/v1_0:libeffect_proxy_1.0",
           "//drivers/interface/audio/v6_0:libaudio_proxy_6.0",
           "//drivers/interface/audio/v6_1:libaudio_proxy_6.1",
-          "//drivers/interface/audio/v6_2:libaudio_proxy_6.2"
+          "//drivers/interface/audio/v6_2:libaudio_proxy_6.2",
+          "//drivers/interface/audio/v6_2/lite:audio_lite"
         ],
         "test": [
         ],
@@ -152,6 +154,14 @@
               "header_files": [
               ],
               "header_base": "//drivers/interface/audio"
+            }
+          },
+          {
+            "name": "//drivers/interface/audio/v6_2/lite:audio_lite_idl_headers",
+            "header": {
+              "header_files": [
+              ],
+              "header_base": "//drivers/interface/audio/v6_2/lite"
             }
           }
         ]

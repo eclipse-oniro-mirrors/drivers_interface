@@ -1,0 +1,319 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @addtogroup HdiAudioLite
+ * @{
+ *
+ * @brief Provides unified APIs for the lite audio service to access audio drivers.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @file IAudioRender.idl
+ *
+ * @brief Declares the audio render interface of the lite audio HDI.
+ *
+ * Render is a pull model: after <b>Start</b>, the driver reports the START reply and the data
+ * request through {@link IAudioCallback}, the upper layer calls {@link RenderFrame} to push data
+ * with the window bitmap, and the driver reports PLAY_DONE when the playback is complete.
+ * The callback must be registered through {@link RegCallback} before <b>Start</b>.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @brief Defines the package path of the lite audio HDI interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+package ohos.hdi.audio.v6_2.lite.v1_0;
+
+import ohos.hdi.audio.v6_2.lite.v1_0.AudioTypes;
+import ohos.hdi.audio.v6_2.lite.v1_0.IAudioCallback;
+
+/**
+ * @brief Provides the capabilities of audio rendering, including controlling the data stream,
+ * pushing frames, querying the position and latency, and setting the volume and mute state.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+interface IAudioRender {
+    /**
+     * @brief Starts rendering from position 0.
+     *
+     * The MUSIC instance drives the music play path, the NOTIFY instance the notify
+     * play path, the MODEM instance the modem call path and the VOIP instance the voip
+     * call path. The command is asynchronous, and the STARTED state is reported through
+     * the {@link IAudioCallback} callback.
+     *
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the start request is submitted; returns a negative
+     * value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Start([in] unsigned int renderId);
+
+    /**
+     * @brief Stops rendering.
+     *
+     * The MUSIC / NOTIFY instances stop the media play paths, the MODEM instance stops
+     * the modem call path and the VOIP instance stops the voip call path. The STOPPED
+     * state is reported through the {@link IAudioCallback} callback; the caller must wait
+     * for the reply before {@link IAudioAdapter::DestroyRender}.
+     *
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the stop request is submitted; returns a negative
+     * value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Stop([in] unsigned int renderId);
+
+    /**
+     * @brief Pauses rendering.
+     *
+     * The implementation is the same as {@link Stop}, because the HAL provides no pause command.
+     *
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the pause request is submitted; returns a negative
+     * value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Pause([in] unsigned int renderId);
+
+    /**
+     * @brief Resumes rendering.
+     *
+     * The implementation is the same as {@link Start}, and the playback restarts from position 0.
+     *
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the resume request is submitted; returns a negative
+     * value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Resume([in] unsigned int renderId);
+
+    /**
+     * @brief Flushes the pending data state of the render instance.
+     *
+     * Only the pending bitmap and packet serial number of the HDI layer are cleared.
+     * The HAL is not called.
+     *
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the state is cleared; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Flush([in] unsigned int renderId);
+
+    /**
+     * @brief Pushes one frame of audio data to the driver.
+     *
+     * The frame is split into packets of at most 2940 bytes. The total data of one call
+     * must not exceed the path buffer size: 20480 bytes for the music path and the voip
+     * call path, and 5120 bytes for the notify path; the modem call path receives no data.
+     * The <b>readyStatus</b> and <b>isLastBlock</b> flags are ignored by the call paths.
+     *
+     * @param frame Indicates the audio data to push.
+     * @param readyStatus Indicates whether to submit the accumulated window bitmap immediately.
+     * @param isLastBlock Indicates whether this is the last block of the data stream.
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the frame is pushed; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    RenderFrame([in] unsigned char[] frame, [in] boolean readyStatus, [in] boolean isLastBlock,
+                 [in] unsigned int renderId);
+
+    /**
+     * @brief Triggers one play progress query.
+     *
+     * The progress is not returned by this call. The driver reports the progress through the
+     * {@link IAudioCallback} callback, with the payload parsed as {@link AudioTimeStamp}.
+     * The MODEM and VOIP instances report not supported.
+     *
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the query is submitted; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetRenderPosition([in] unsigned int renderId);
+
+    /**
+     * @brief Obtains the render latency.
+     *
+     * The HAL provides no latency value, and <b>0</b> is always returned in <b>ms</b>.
+     *
+     * @param ms Indicates the render latency obtained.
+     *
+     * @return Returns <b>0</b> if the operation is successful; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetLatency([out] unsigned int ms);
+
+    /**
+     * @brief Drains the render buffer.
+     *
+     * No drain action is required by the HAL currently, and this call always returns success.
+     *
+     * @param type Indicates the drain type. For details, see {@link AudioDrainNotifyType}.
+     *
+     * @return Returns <b>0</b>.
+     * @since 7.1
+     * @version 1.0
+     */
+    DrainBuffer([in] enum AudioDrainNotifyType type);
+
+    /**
+     * @brief Sets the render volume.
+     *
+     * The volume ranging from <b>0.0</b> to <b>1.0</b> is mapped to a HAL volume level
+     * ranging from <b>0</b> to <b>15</b>. The level is sent while the stream is starting
+     * or started: the MODEM instance drives the modem call volume, and the VOIP instance
+     * has no separate interface and only records the value.
+     *
+     * @param volume Indicates the volume to set.
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the setting is successful; returns a negative value otherwise.
+     * @see GetVolume
+     * @since 7.1
+     * @version 1.0
+     */
+    SetVolume([in] float volume, [in] unsigned int renderId);
+
+    /**
+     * @brief Obtains the render volume.
+     *
+     * @param volume Indicates the requested volume, ranging from <b>0.0</b> to <b>1.0</b>.
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the volume is obtained; returns a negative value otherwise.
+     * @see SetVolume
+     * @since 7.1
+     * @version 1.0
+     */
+    GetVolume([out] float volume, [in] unsigned int renderId);
+
+    /**
+     * @brief Sets the render mute state.
+     *
+     * Muting sets the HAL volume level to <b>0</b>, and canceling the mute restores the saved
+     * level. The MODEM mute is applied through the capture {@link SetMute}; the MODEM and
+     * VOIP instances only update the HDI side state here.
+     *
+     * @param mute Specifies whether to mute the render. The value <b>true</b> means to mute
+     * the render, and <b>false</b> means the opposite.
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the setting is successful; returns a negative value otherwise.
+     * @see GetMute
+     * @since 7.1
+     * @version 1.0
+     */
+    SetMute([in] boolean mute, [in] unsigned int renderId);
+
+    /**
+     * @brief Obtains the render mute state.
+     *
+     * @param mute Indicates the recorded mute flag.
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the state is obtained; returns a negative value otherwise.
+     * @see SetMute
+     * @since 7.1
+     * @version 1.0
+     */
+    GetMute([out] boolean mute, [in] unsigned int renderId);
+
+    /**
+     * @brief Obtains the sampling attributes saved at render creation.
+     *
+     * @param attrs Indicates the sampling attributes obtained.
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the attributes are obtained; returns a negative
+     * value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetSampleAttributes([out] struct AudioSampleAttributes attrs, [in] unsigned int renderId);
+
+    /**
+     * @brief Obtains the size of one HAL packet.
+     *
+     * The value is 2940 bytes for the MUSIC and NOTIFY instances and 20480 bytes for the
+     * MODEM and VOIP instances.
+     *
+     * @param size Indicates the frame size obtained.
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the size is obtained; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetFrameSize([out] unsigned int size, [in] unsigned int renderId);
+
+    /**
+     * @brief Obtains the size of the HAL output buffer.
+     *
+     * The value is 20480 bytes for the music path and the call paths, and 5120 bytes for
+     * the notify path.
+     *
+     * @param bufferSize Indicates the buffer size obtained.
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the size is obtained; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetFrameBufferSize([out] unsigned int bufferSize, [in] unsigned int renderId);
+
+    /**
+     * @brief Registers the reply callback of the render instance.
+     *
+     * The HDI implementation saves the callback object and registers a static wrapper to the
+     * HAL. The command IDs reported by the callback are values of {@link AudioCallbackCmd},
+     * so the upper layer does not need to include any HAL header. Each instance allows only
+     * one registration.
+     *
+     * @param callback Indicates the callback to register.
+     * @param renderId Indicates the render instance ID.
+     *
+     * @return Returns <b>0</b> if the callback is registered; returns <b>-4</b> if the callback
+     * is already registered; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    RegCallback([in] IAudioCallback callbackObj, [in] unsigned int renderId);
+}
+/** @} */

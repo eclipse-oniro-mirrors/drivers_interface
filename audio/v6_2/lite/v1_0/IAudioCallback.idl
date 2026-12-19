@@ -1,0 +1,78 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @addtogroup HdiAudioLite
+ * @{
+ *
+ * @brief Provides unified APIs for the lite audio service to access audio drivers.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @file IAudioCallback.idl
+ *
+ * @brief Declares the reply callback of the lite audio HDI.
+ *
+ * The upper layer registers this callback through <b>IAudioRender::RegCallback</b> or
+ * <b>IAudioCapture::RegCallback</b> before starting a data stream. The driver reports data
+ * requests, lifecycle replies, window bitmaps, play progress, and capture data through it.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @brief Defines the package path of the lite audio HDI interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+package ohos.hdi.audio.v6_2.lite.v1_0;
+
+import ohos.hdi.audio.v6_2.lite.v1_0.AudioTypes;
+
+/**
+ * @brief Defines the reply callback of the lite audio HDI.
+ *
+ * The HDI implementation saves the callback object and registers a static wrapper to the HAL.
+ * The command ID is a value of {@link AudioCallbackCmd}, so the upper layer does not need to
+ * include any HAL header.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+[callback] interface IAudioCallback {
+    /**
+     * @brief Reports an asynchronous reply from the driver.
+     *
+     * The payload carries only the effective data of the command. For a command without
+     * parameters, the payload is empty. The receiver must copy the payload before this
+     * callback returns, because the driver releases it after the callback returns.
+     * The payload of a structured command can be parsed by casting it to the corresponding
+     * reply structure defined in {@link AudioTypes}; for example, the play progress command
+     * uses {@link AudioTimeStamp}.
+     *
+     * @param cmdId Indicates the command ID. For details, see {@link AudioCallbackCmd}.
+     * @param payload Indicates the payload bytes of the command. An empty array means no payload.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    OnEventNotify([in] unsigned short cmdId, [in] unsigned char[] payload);
+}
+/** @} */

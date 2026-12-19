@@ -18,6 +18,13 @@ config("camera_metadata_config") {
   include_dirs = [ "./include" ]
 }
 
+if (defined(ohos_lite)) {
+  # Lite product: the metadata C++ library needs the standard IPC
+  # (parcel.h / Parcelable) which small products do not provide; the
+  # inner_kits entry must still resolve, so it is an empty group here.
+  group("metadata") {
+  }
+} else {
 ohos_shared_library("metadata") {
   branch_protector_ret = "pac_ret"
   branch_protector_frt = "bti"
@@ -78,4 +85,5 @@ ohos_shared_library("metadata") {
   if (!use_clang_coverage) {
     version_script = "libmetadata.map"
   }
+}
 }

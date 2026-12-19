@@ -18,6 +18,15 @@ if (defined(ohos_lite)) {
     deps = []
     public_configs = []
   }
+
+  # Lite (mini/small) system: empty group keeps the sub_component name
+  # resolvable; the lite camera HDI headers come from v1_7/lite.
+  group("camera_vendor_tag_idl_target") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("camera_vendor_tag_idl_headers_1.0") {
+  }
 } else {
   hdi("camera_vendor_tag") {
     module_name = "camera_service"

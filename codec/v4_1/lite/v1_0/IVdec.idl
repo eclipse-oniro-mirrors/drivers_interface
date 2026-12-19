@@ -1,0 +1,332 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @addtogroup CodecLite
+ * @{
+ *
+ * @brief Defines APIs of the lite video codec module.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @file IVdec.idl
+ *
+ * @brief Declares the video decode interface of the lite video codec HDI.
+ *
+ * These APIs are converted from video_api.h and video_buffer_api.h of the video
+ * codec HAL. A caller drives one decode channel through the lifecycle below:
+ * Init -> Create (allocates a channel handle) -> Configure (one-shot:
+ * standard/resolution/format/fps) -> Prepare -> Start -> RequestBuffer and PushBuffer
+ * (input stream) / AcquireBuffer and ReleaseBuffer (output frame) -> Stop or Flush/Reset
+ * -> Destroy -> DeInit.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @brief Defines the package path of the lite video codec HDI interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+package ohos.hdi.codec.v4_1.lite.v1_0;
+
+import ohos.hdi.codec.v4_1.lite.v1_0.CodecTypes;
+import ohos.hdi.codec.v4_1.lite.v1_0.ICodecHalCallback;
+
+/**
+ * @brief Provides the chip-independent video decode capabilities, including the channel
+ * lifecycle, the one-shot configuration, the single-parameter query and setting, the
+ * capability query, the callback registration, and the stream/frame buffer exchange.
+ *
+ * All the buffer interfaces use the unified buffer type {@link VdecHalBuffer}, which is
+ * also the frame type rotated by the upper video service.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+interface IVdec {
+    /**
+     * @brief Initializes the video decode HAL.
+     *
+     * This method must be called once before any other decode method. It loads the chip
+     * decoder driver selected by the product configuration.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Init();
+
+    /**
+     * @brief Creates one decode channel.
+     *
+     * @param handle Indicates the channel handle obtained, valid only on success.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see Destroy
+     * @since 7.1
+     * @version 1.0
+     */
+    Create([out] unsigned int handle);
+
+    /**
+     * @brief Prepares the decode channel with the current configuration.
+     *
+     * This method must be called after {@link Configure} and before {@link Start}.
+     *
+     * @param handle Indicates the decode channel handle returned by {@link Create}.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Prepare([in] unsigned int handle);
+
+    /**
+     * @brief Starts the decode channel, making it ready to receive streams.
+     *
+     * @param handle Indicates the decode channel handle.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see Stop
+     * @since 7.1
+     * @version 1.0
+     */
+    Start([in] unsigned int handle);
+
+    /**
+     * @brief Flushes all the pending streams and frames of the decode channel.
+     *
+     * @param handle Indicates the decode channel handle.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Flush([in] unsigned int handle);
+
+    /**
+     * @brief Resets the decode channel to the prepared state.
+     *
+     * @param handle Indicates the decode channel handle.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Reset([in] unsigned int handle);
+
+    /**
+     * @brief Stops the decode channel.
+     *
+     * @param handle Indicates the decode channel handle.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Stop([in] unsigned int handle);
+
+    /**
+     * @brief Destroys the decode channel and releases all of its resources.
+     *
+     * @param handle Indicates the decode channel handle returned by {@link Create}.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see Create
+     * @since 7.1
+     * @version 1.0
+     */
+    Destroy([in] unsigned int handle);
+
+    /**
+     * @brief Pauses the running decode channel.
+     *
+     * @param handle Indicates the decode channel handle.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see Resume
+     * @since 7.1
+     * @version 1.0
+     */
+    Pause([in] unsigned int handle);
+
+    /**
+     * @brief Resumes a paused decode channel.
+     *
+     * @param handle Indicates the decode channel handle.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see Pause
+     * @since 7.1
+     * @version 1.0
+     */
+    Resume([in] unsigned int handle);
+
+    /**
+     * @brief De-initializes the video decode HAL.
+     *
+     * All the channels must be destroyed before this call.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    DeInit();
+
+    /**
+     * @brief Configures one decode channel in one shot.
+     *
+     * The codec standard, picture size, output pixel format, frame rate, and expected
+     * stream size are applied together with a single call, like the encoder
+     * <b>IVenc::Configure</b>, instead of one SetParam call per parameter. A zero or false
+     * field keeps the driver default.
+     *
+     * @param handle Indicates the decode channel handle.
+     * @param attr Indicates the decode configuration. For details, see {@link VdecHalAttr}.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Configure([in] unsigned int handle, [in] struct VdecHalAttr attr);
+
+    /**
+     * @brief Obtains one decode parameter of the decode channel.
+     *
+     * @param handle Indicates the decode channel handle.
+     * @param paramType Indicates the parameter type. For details, see {@link VdecParamType}.
+     * @param paramInfo Indicates the parameter value obtained.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see SetParam
+     * @since 7.1
+     * @version 1.0
+     */
+    GetParam([in] unsigned int handle, [in] enum VdecParamType paramType,
+             [out] union VdecParamInfo paramInfo);
+
+    /**
+     * @brief Sets one decode parameter of the decode channel.
+     *
+     * Prefer {@link Configure} for the initial setup; this method is used to change a
+     * single parameter at runtime.
+     *
+     * @param handle Indicates the decode channel handle.
+     * @param paramType Indicates the parameter type. For details, see {@link VdecParamType}.
+     * @param paramInfo Indicates the parameter value to set.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see GetParam
+     * @since 7.1
+     * @version 1.0
+     */
+    SetParam([in] unsigned int handle, [in] enum VdecParamType paramType,
+             [in] union VdecParamInfo paramInfo);
+
+    /**
+     * @brief Queries the decode capabilities of the current chip.
+     *
+     * @param capability Indicates the supported standards, profiles, pixel formats,
+     * per-standard capabilities, and channel limits obtained. For details,
+     * see {@link VdecHalCapability}.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    QueryCapability([out] struct VdecHalCapability capability);
+
+    /**
+     * @brief Registers the callbacks of one decode channel.
+     *
+     * The lifecycle state changes are reported through {@link ICodecHalCallback} with the
+     * state-changed event, and the decoded frames are reported through the decoded-frame
+     * callback. The callback set is cleared when the channel is destroyed.
+     *
+     * @param handle Indicates the decode channel handle returned by {@link Create}.
+     * @param callback Indicates the callback set to register.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    RegisterCallback([in] unsigned int handle, [in] ICodecHalCallback callbackObj);
+
+    /**
+     * @brief Requests one input stream buffer from the decoder.
+     *
+     * The driver handle of the buffer must be set before the request. On success, the
+     * decoder fills in the buffer address and size (the first chunk) to be used by the
+     * following {@link PushBuffer} call.
+     *
+     * @param vdecBuffer Indicates the stream buffer. On input, the driver handle must be
+     * set; on output, the buffer address and size are filled.
+     * @param timeOut Indicates the timeout in milliseconds.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see PushBuffer
+     * @since 7.1
+     * @version 1.0
+     */
+    RequestBuffer([out] struct VdecHalBuffer vdecBuffer, [in] int timeOut);
+
+    /**
+     * @brief Pushes the filled input stream buffer to the decoder.
+     *
+     * @param vdecBuffer Indicates the stream buffer returned by {@link RequestBuffer}. Set
+     * the end-of-stream flag for the last buffer of the stream.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see RequestBuffer
+     * @since 7.1
+     * @version 1.0
+     */
+    PushBuffer([in] struct VdecHalBuffer vdecBuffer);
+
+    /**
+     * @brief Acquires one decoded output frame from the decoder.
+     *
+     * The driver handle of the buffer must be set before the acquisition. On success, the
+     * decoder fills in the format, width/height, the first chunk, and the frame identity.
+     *
+     * @param vdecBuffer Indicates the frame buffer obtained.
+     * @param timeOut Indicates the timeout in milliseconds.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see ReleaseBuffer
+     * @since 7.1
+     * @version 1.0
+     */
+    AcquireBuffer([out] struct VdecHalBuffer vdecBuffer, [in] int timeOut);
+
+    /**
+     * @brief Releases one decoded output frame back to the decoder.
+     *
+     * @param vdecBuffer Indicates the frame buffer returned by {@link AcquireBuffer}.
+     *
+     * @return Returns <b>0</b> on success; returns an error code otherwise.
+     * @see AcquireBuffer
+     * @since 7.1
+     * @version 1.0
+     */
+    ReleaseBuffer([in] struct VdecHalBuffer vdecBuffer);
+}
+/** @} */

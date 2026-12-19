@@ -1,0 +1,49 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file ICameraVendorDataCallback.idl
+ *
+ * @brief Declares the vendor data callback of the lite camera HDI.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+package ohos.hdi.camera.v1_7.lite.v1_0;
+
+import ohos.hdi.camera.v1_7.lite.v1_0.CameraTypes;
+
+/**
+ * @brief Defines the vendor data callback of the lite camera HDI.
+ *
+ * The callback is registered through <b>ICameraHost::RegisterVendorDataCallback</b> and
+ * invoked when the camera driver reports vendor data for the device.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+[callback] interface ICameraVendorDataCallback {
+    /**
+     * @brief Called when the camera driver reports vendor data.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param data Indicates the vendor data. The data is valid only during the callback.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    OnVendorData([in] unsigned int cameraId, [in] unsigned char[] data);
+}

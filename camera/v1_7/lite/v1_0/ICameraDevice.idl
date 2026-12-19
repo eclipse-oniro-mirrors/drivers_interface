@@ -1,0 +1,176 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file ICameraDevice.idl
+ *
+ * @brief Declares the device interface of the lite camera HDI.
+ *
+ * The camera service uses this interface to open/close a device, register the device
+ * callback, and update or query the device-level settings.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+package ohos.hdi.camera.v1_7.lite.v1_0;
+
+import ohos.hdi.camera.v1_7.lite.v1_0.CameraTypes;
+import ohos.hdi.camera.v1_7.lite.v1_0.ICameraDeviceCallback;
+
+/**
+ * @brief Provides the device capabilities of the lite camera HDI, including opening and
+ * closing a device, registering the device callback, and updating or querying the
+ * device-level settings and abilities.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+interface ICameraDevice {
+    /**
+     * @brief Opens a camera device.
+     *
+     * This is an asynchronous interface. Entry validation errors are returned synchronously;
+     * time-consuming operations are executed in the background, and execution failures are
+     * reported through the {@link CAMERA_DEVICE_EVENT_ERROR} event with the data being a
+     * {@link CameraErrorType} value.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the open request is submitted; returns
+     * {@link CAMERA_RET_BUSY} if the device is busy (not in the closed state); returns
+     * {@link CAMERA_RET_INVALID_ARG} if the parameter is invalid.
+     * @see CloseCamera
+     * @since 7.1
+     * @version 1.0
+     */
+    OpenCamera([in] unsigned int cameraId);
+
+    /**
+     * @brief Closes a camera device.
+     *
+     * This is an asynchronous interface. Entry validation errors are returned synchronously.
+     * After the device is closed, the HAL releases the stream resources automatically.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the close request is submitted; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the parameter is invalid.
+     * @see OpenCamera
+     * @since 7.1
+     * @version 1.0
+     */
+    CloseCamera([in] unsigned int cameraId);
+
+    /**
+     * @brief Registers the device-level unified callback.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param callbackObj Indicates the device callback to register. For details,
+     * see {@link ICameraDeviceCallback}.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the callback is invalid.
+     * @see UnRegisterDeviceCallback
+     * @since 7.1
+     * @version 1.0
+     */
+    RegisterDeviceCallback([in] unsigned int cameraId, [in] ICameraDeviceCallback callbackObj);
+
+    /**
+     * @brief Unregisters the device-level unified callback.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the callback is not registered.
+     * @see RegisterDeviceCallback
+     * @since 7.1
+     * @version 1.0
+     */
+    UnRegisterDeviceCallback([in] unsigned int cameraId);
+
+    /**
+     * @brief Updates the device control parameters. (Asynchronous)
+     *
+     * One type with one value is updated per call. The value bytes are the structure
+     * instance corresponding to <b>type</b>, and <b>sizeof</b> of the structure is expected.
+     * The HAL validates the value length against the structure size of the type at the entry,
+     * and the value is copied synchronously so that the caller can release the resources
+     * once this call returns. Execution failures are reported through the
+     * {@link CAMERA_DEVICE_EVENT_ERROR} event.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param type Indicates the device-level setting type. For details,
+     * see {@link CameraDeviceSettingType}.
+     * @param value Indicates the setting value, the structure instance of the type.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the request is submitted; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the type is unsupported, the length mismatches,
+     * or the value is invalid.
+     * @see GetActiveSetting
+     * @since 7.1
+     * @version 1.0
+     */
+    UpdateSetting([in] unsigned int cameraId, [in] enum CameraDeviceSettingType type,
+                   [in] unsigned char[] value);
+
+    /**
+     * @brief Queries the supported range of an ability. (Synchronous, executed directly
+     * without entering the HAL task queue)
+     *
+     * The ability types are shared by the device and stream. The value bytes are the
+     * structure instance corresponding to <b>type</b>, and <b>sizeof</b> of the structure is
+     * expected. The HAL validates the value length against the structure size of the type
+     * at the entry.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param type Indicates the ability type. For details, see {@link CameraAbilityType}.
+     * @param value Indicates the ability value obtained, the structure instance of the type.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the type is unsupported, the length mismatches,
+     * or the value is invalid.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetAbility([in] unsigned int cameraId, [in] enum CameraAbilityType type,
+               [out] unsigned char[] value);
+
+    /**
+     * @brief Obtains the current effective value of a device-level setting. (Synchronous,
+     * queued into the HAL task queue and executed serially)
+     *
+     * The query waits until the previous asynchronous operations (such as
+     * {@link UpdateSetting}) in the queue are complete, so the latest effective value is
+     * returned. The value bytes are the structure instance corresponding to <b>type</b>, and
+     * <b>sizeof</b> of the structure is expected. The HAL validates the value length against
+     * the structure size of the type at the entry.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param type Indicates the device-level setting type. For details,
+     * see {@link CameraDeviceSettingType}.
+     * @param value Indicates the current value obtained, the structure instance of the type.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the type is unsupported, the length mismatches,
+     * or the value is invalid.
+     * @see UpdateSetting
+     * @since 7.1
+     * @version 1.0
+     */
+    GetActiveSetting([in] unsigned int cameraId, [in] enum CameraDeviceSettingType type,
+                     [out] unsigned char[] value);
+}

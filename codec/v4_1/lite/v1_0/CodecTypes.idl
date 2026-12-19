@@ -1,0 +1,568 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @addtogroup CodecLite
+ * @{
+ *
+ * @brief Defines APIs of the lite video codec module.
+ *
+ * The lite video codec module provides chip-independent video encode and decode HAL
+ * interfaces. A caller drives one encode channel through {@link IVenc} and one decode channel
+ * through {@link IVdec}, and exchanges raw frames and compressed streams through the unified
+ * buffer types defined in this file.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @file CodecTypes.idl
+ *
+ * @brief Defines the common types shared by the lite video decode and encode HDIs, including
+ * the codec standards, pixel formats, unified frame description, attributes, capabilities,
+ * events, and buffer types.
+ *
+ * These types are converted from video_common.h, venc_api.h, venc_buffer_api.h,
+ * video_api.h, and video_buffer_api.h of the video codec HAL. The unified frame
+ * description corresponds to GraphicFrame of graphic_utils_lite: the raw pointers are
+ * expressed as unsigned long, and the fixed-size chunk array is expressed as a
+ * variable-length array, so the wrapper layer performs the conversion.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @brief Defines the package path of the lite video codec HDI interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+package ohos.hdi.codec.v4_1.lite.v1_0;
+
+/**
+ * @brief Enumerates the codec standards of a compressed frame payload.
+ *
+ * The standard is video-driver specific. Compressed streams (decoder input and encoder
+ * output) carry the standard, and raw frames carry
+ * <b>GRAPHIC_FRAME_STANDARD_NONE</b>.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum GraphicFrameStandard {
+    GRAPHIC_FRAME_STANDARD_NONE = 0, /**< Raw frame, no codec standard */
+    GRAPHIC_FRAME_STANDARD_JPEG,     /**< JPEG */
+    GRAPHIC_FRAME_STANDARD_H264,     /**< H.264 */
+    GRAPHIC_FRAME_STANDARD_H265,     /**< H.265 */
+    GRAPHIC_FRAME_STANDARD_MJPEG,    /**< MJPEG */
+    GRAPHIC_FRAME_STANDARD_HEIF,     /**< HEIF */
+    GRAPHIC_FRAME_STANDARD_MAX,      /**< Maximum value, invalid standard */
+};
+
+/**
+ * @brief Enumerates the pixel formats of a raw frame.
+ *
+ * The values correspond to GraphicFrameFormat of graphic_utils_lite.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum GraphicFrameFormat {
+    GRAPHIC_FRAME_FORMAT_NONE = 0,   /**< Invalid format */
+    GRAPHIC_FRAME_FORMAT_NV12,       /**< YUV420 semi-planar, UV interleaved */
+    GRAPHIC_FRAME_FORMAT_NV21,       /**< YUV420 semi-planar, VU interleaved */
+    GRAPHIC_FRAME_FORMAT_JPEG,       /**< JPEG bitstream */
+    GRAPHIC_FRAME_FORMAT_H264,       /**< H.264 bitstream */
+    GRAPHIC_FRAME_FORMAT_AYUV420SP,  /**< AYUV420 semi-planar */
+    GRAPHIC_FRAME_FORMAT_ARGB8888,   /**< 32-bit ARGB */
+    GRAPHIC_FRAME_FORMAT_MAX,        /**< Maximum value, invalid format */
+};
+
+/**
+ * @brief Defines one memory segment of a frame.
+ *
+ * The plane is inferred from the segment index and the frame format, for example, the NV12
+ * segment 0 is the Y plane and the segment 1 is the UV plane.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct GraphicFrameChunk {
+    unsigned long virAddr;   /**< Virtual address of the segment */
+    unsigned long phyAddr;   /**< Physical address of the segment, allocated by the driver */
+    unsigned int size;       /**< Size of the segment in bytes */
+    unsigned int stride;     /**< Stride of the segment in bytes */
+};
+
+/**
+ * @brief Defines the complete description of one frame: format, dimensions, and segments.
+ *
+ * This structure corresponds to GraphicFrame of graphic_utils_lite, which is the common part
+ * of the codec buffer rotation. The codec-private fields live in the codec-specific buffer
+ * structures instead of this one. The address fields are raw values of the driver-side
+ * buffer; the reserved padding of the original structure is not transferred.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct GraphicFrame {
+    enum GraphicFrameFormat format;  /**< Frame format */
+    unsigned int width;              /**< Frame width in pixels */
+    unsigned int height;             /**< Frame height in pixels */
+    unsigned char chunkCount;        /**< Number of valid segments */
+    unsigned long context;           /**< Driver context, passed back on release */
+    unsigned int drvHandle;          /**< Driver buffer handle (pool index or ID), passed back
+                                          on release */
+    struct GraphicFrameChunk[] chunks; /**< Data segments of the frame */
+};
+
+/**
+ * @brief Defines a closed value range.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VideoHalRange {
+    unsigned int minVal; /**< Minimum value */
+    unsigned int maxVal; /**< Maximum value */
+};
+
+/**
+ * @brief Enumerates the codec profiles.
+ *
+ * The profiles are prefixed by the standard name. A profile entry is meaningful only when the
+ * corresponding standard is supported.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum VdecHalProfile {
+    VDEC_HAL_PROFILE_UNKNOWN = 0, /**< Unknown profile */
+    VDEC_HAL_PROFILE_H264_BASELINE, /**< H.264 baseline profile */
+    VDEC_HAL_PROFILE_H264_MAIN,   /**< H.264 main profile */
+    VDEC_HAL_PROFILE_H264_HIGH,   /**< H.264 high profile */
+    VDEC_HAL_PROFILE_H265_MAIN,   /**< H.265 main profile */
+    VDEC_HAL_PROFILE_H265_MAIN10, /**< H.265 10-bit main profile */
+    VDEC_HAL_PROFILE_H265_MAIN_STILL, /**< H.265 main still profile */
+    VDEC_HAL_PROFILE_MAX          /**< Maximum value, invalid profile */
+};
+
+/**
+ * @brief Enumerates the encode rate control modes.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum VencHalRcMode {
+    VENC_HAL_RC_MODE_CBR = 0, /**< Constant bit rate */
+    VENC_HAL_RC_MODE_VBR,     /**< Variable bit rate */
+    VENC_HAL_RC_MODE_AVBR,    /**< Average variable bit rate */
+    VENC_HAL_RC_MODE_MAX      /**< Maximum value, invalid mode */
+};
+
+/**
+ * @brief Defines the scene information of one encode channel.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VencHalSceneInfo {
+    enum GraphicFrameStandard standard; /**< Codec standard */
+    unsigned int picWidth;              /**< Picture width in pixels */
+    unsigned int picHeight;             /**< Picture height in pixels */
+    unsigned int srcFrameRate;          /**< Source frame rate in fps */
+    unsigned int dstFrameRate;          /**< Destination frame rate in fps */
+};
+
+/**
+ * @brief Defines the constant bit rate control attributes.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VencHalCbrAttr {
+    unsigned int bitRate;  /**< Target bit rate in kbps */
+    unsigned int statsTime; /**< Statistics time in seconds */
+};
+
+/**
+ * @brief Defines the variable bit rate control attributes.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VencHalVbrAttr {
+    unsigned int maxBitRate; /**< Maximum bit rate in kbps */
+    unsigned int statsTime;  /**< Statistics time in seconds */
+};
+
+/**
+ * @brief Defines the average variable bit rate control attributes.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VencHalAvbrAttr {
+    unsigned int maxBitRate; /**< Maximum bit rate in kbps */
+    unsigned int statsTime;  /**< Statistics time in seconds */
+};
+
+/**
+ * @brief Defines the rate control attributes of all modes.
+ *
+ * This is the named form of the anonymous union in VencHalAttr of the HAL. The effective
+ * member is selected by the rate control mode.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+union VencHalRcAttr {
+    struct VencHalCbrAttr cbrAttr;  /**< CBR attributes */
+    struct VencHalVbrAttr vbrAttr;  /**< VBR attributes */
+    struct VencHalAvbrAttr avbrAttr; /**< AVBR attributes */
+};
+
+/**
+ * @brief Defines the one-shot channel and rate control configuration of the encoder.
+ *
+ * The codec standard, picture size, pixel format, frame rate, GOP, and rate control
+ * parameters are applied together with a single call.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VencHalAttr {
+    enum GraphicFrameStandard standard;   /**< Codec standard */
+    enum GraphicFrameFormat pixelFormat;  /**< Input pixel format */
+    unsigned int picWidth;                /**< Picture width in pixels */
+    unsigned int picHeight;               /**< Picture height in pixels */
+    unsigned int srcFrameRate;            /**< Source frame rate in fps */
+    unsigned int dstFrameRate;            /**< Destination frame rate in fps */
+    unsigned int gop;                     /**< Group of pictures size */
+    enum VencHalRcMode rcMode;            /**< Rate control mode */
+    union VencHalRcAttr rcAttr;           /**< Rate control attributes of the mode */
+};
+
+/**
+ * @brief Defines the encode capabilities of the current chip.
+ *
+ * The support bitmaps are indexed by the corresponding enum values.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VencHalCapability {
+    boolean[] standardSupport;        /**< Per-standard support (codec type), indexed by
+                                           {@link GraphicFrameStandard} */
+    boolean[] rcModeSupport;          /**< Per-rate-control-mode support, indexed by
+                                           {@link VencHalRcMode} */
+    boolean[] pixelFormatSupport;     /**< Per-pixel-format support, indexed by
+                                           {@link GraphicFrameFormat} */
+    struct VideoHalRange picWidthRange;  /**< Supported picture width range */
+    struct VideoHalRange picHeightRange; /**< Supported picture height range */
+    struct VideoHalRange bitRateRange;   /**< Supported bit rate range in kbps */
+    struct VideoHalRange frameRateRange; /**< Supported frame rate range in fps */
+    unsigned char maxChannels;        /**< Maximum number of channels supported */
+};
+
+/**
+ * @brief Defines the running status of one encode channel.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VencStatus {
+    enum GraphicFrameStandard standard; /**< Current codec standard */
+    unsigned int curPicWidth;           /**< Current picture width in pixels */
+    unsigned int curPicHeight;          /**< Current picture height in pixels */
+    unsigned int statusSendFrameCnt;    /**< Number of frames sent */
+    unsigned int statusFreeSendFrameCnt; /**< Number of frames sent and released */
+    unsigned int statusGetFrameCnt;     /**< Number of streams acquired */
+};
+
+/**
+ * @brief Enumerates the error codes of the encoder.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum VencHalErrType {
+    VENC_ERR_UNKNOWN = -100,        /**< Unknown error */
+    VENC_ERR_NO_MEMORY,            /**< Insufficient memory */
+    VENC_ERR_SERVICE_DIED,         /**< Service died */
+    VENC_ERR_HANDEL_ERROR,         /**< Handle error */
+    VENC_ERR_INPUT_DATA_ERROR,     /**< Input data error */
+    VENC_ERR_PTR_NULL,             /**< NULL pointer */
+    VENC_ERR_DATA_FIND_FAIL,       /**< Data not found */
+    VENC_ERR_STATUS_ERROR,         /**< Status error */
+    VENC_ERR_PARAMETER_ERROR,      /**< Parameter error */
+    VENC_HAL_ERROR_MAX             /**< Maximum value, invalid error */
+};
+
+/**
+ * @brief Enumerates the H.264 NALU types of one encoded stream pack.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum VencHalH264NaluType {
+    VENC_HAL_H264_NALU_B_SLICE = 0,  /**< B slice */
+    VENC_HAL_H264_NALU_P_SLICE = 1,  /**< P slice */
+    VENC_HAL_H264_NALU_I_SLICE = 2,  /**< I slice */
+    VENC_HAL_H264_NALU_IDR_SLICE = 5, /**< IDR slice */
+    VENC_HAL_H264_NALU_SEI = 6,      /**< SEI */
+    VENC_HAL_H264_NALU_SPS = 7,      /**< SPS */
+    VENC_HAL_H264_NALU_PPS = 8,      /**< PPS */
+    VENC_HAL_H264_NALU_MAX           /**< Maximum value, invalid type */
+};
+
+/**
+ * @brief Enumerates the H.265 NALU types of one encoded stream pack.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum VencHalH265NaluType {
+    VENC_HAL_H265_NALU_B_SLICE = 0,   /**< B slice */
+    VENC_HAL_H265_NALU_P_SLICE = 1,   /**< P slice */
+    VENC_HAL_H265_NALU_I_SLICE = 2,   /**< I slice */
+    VENC_HAL_H265_NALU_IDR_SLICE = 19, /**< IDR slice */
+    VENC_HAL_H265_NALU_VPS = 32,      /**< VPS */
+    VENC_HAL_H265_NALU_SPS = 33,      /**< SPS */
+    VENC_HAL_H265_NALU_PPS = 34,      /**< PPS */
+    VENC_HAL_H265_NALU_SEI = 39,      /**< SEI */
+    VENC_HAL_H265_NALU_MAX            /**< Maximum value, invalid type */
+};
+
+/**
+ * @brief Defines the NALU type union of one encoded stream pack.
+ *
+ * The effective member is selected by the codec standard of the stream.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+union VencHalDataType {
+    enum VencHalH264NaluType h264Type; /**< H.264 NALU type */
+    enum VencHalH265NaluType h265Type; /**< H.265 NALU type */
+};
+
+/**
+ * @brief Defines one encoder input raw frame.
+ *
+ * The frame is the unified frame description plus the encoder-private fields: the second
+ * plane offset and the presentation timestamp. The input YUV/RGB frame is described by the
+ * format and the chunks of {@link GraphicFrame}.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VencHalFrame {
+    struct GraphicFrame frame; /**< Common raw frame description */
+    unsigned int offset;       /**< Second-plane offset in bytes */
+    unsigned long pts;         /**< Presentation timestamp in microseconds */
+};
+
+/**
+ * @brief Defines one encoder output stream.
+ *
+ * The stream is the unified frame description plus the encoder-private fields: the codec
+ * standard, frame identity, presentation timestamp, frame end flag, NALU type, and the
+ * stream private data. The NALU type and the private data are encoder-only, so they live
+ * here instead of being added to {@link GraphicFrame}.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VencHalStream {
+    struct GraphicFrame buffer;         /**< Common frame/stream description */
+    enum GraphicFrameStandard standard; /**< Codec standard of the stream */
+    unsigned long frameId;              /**< Frame identity from the driver */
+    unsigned long pts;                  /**< Presentation timestamp in microseconds */
+    unsigned char isFrameEnd;           /**< Whether the frame is the last one of a picture */
+    unsigned int naluType;              /**< NALU type of the stream pack */
+    unsigned long privData;             /**< Encoder stream private data */
+};
+
+/**
+ * @brief Defines the one-shot decode channel configuration.
+ *
+ * Multiple parameters are applied with a single call instead of one SetParam call per
+ * parameter. A zero or false field means to keep the driver default.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VdecHalAttr {
+    enum GraphicFrameStandard standard; /**< Codec standard: H264, JPEG, MJPEG, or H265 */
+    unsigned int picWidth;              /**< Picture width in pixels */
+    unsigned int picHeight;             /**< Picture height in pixels */
+    enum GraphicFrameFormat pixelFormat; /**< Expected output format, for example, NV12 or
+                                              ARGB8888 */
+    unsigned int frameRate;             /**< Frame rate in fps */
+    unsigned int expectStreamSize;      /**< Expected size of one stream pack in bytes */
+    boolean streamSingle;               /**< Single-buffer stream mode */
+};
+
+/**
+ * @brief Enumerates the lifecycle steps reported through the state-changed event.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum HalCbStateType {
+    HAL_CB_CONFIGURE = 0, /**< Configure completed */
+    HAL_CB_PREPARE,       /**< Prepare completed */
+    HAL_CB_START,         /**< Start completed */
+    HAL_CB_STOP,          /**< Stop completed */
+    HAL_CB_FLUSH,         /**< Flush completed */
+    HAL_CB_RESET,         /**< Reset completed */
+    HAL_CB_DESTROY,       /**< Destroy completed */
+    HAL_CB_PAUSE,         /**< Pause completed */
+    HAL_CB_RESUME,        /**< Resume completed */
+    HAL_CB_MAX            /**< Maximum value, invalid state */
+};
+
+/**
+ * @brief Enumerates the codec event types reported through the event callback.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CodecHalEventId {
+    CODEC_HAL_EVENT_ERROR = 0,           /**< Hardware or driver error. errorCode is valid. */
+    CODEC_HAL_EVENT_WARNING,             /**< Non-fatal exception, for example, a single
+                                              frame failure */
+    CODEC_HAL_EVENT_EOS,                 /**< End of stream */
+    CODEC_HAL_EVENT_STREAM_INFO,         /**< Info change. data carries the stream info. */
+    CODEC_HAL_EVENT_BUFFER_AVAILABLE,    /**< Input buffer reusable */
+    CODEC_HAL_EVENT_KEY_FRAME,           /**< Key frame produced or received. data1 is the
+                                              pts. */
+    CODEC_HAL_EVENT_DROPPED_FRAME,       /**< Frame dropped */
+    CODEC_HAL_EVENT_STATE_CHANGED,       /**< State transition. data1 is the new state. */
+    CODEC_HAL_EVENT_BUTT                 /**< Maximum value, invalid event */
+};
+
+/**
+ * @brief Defines one codec event reported through the event callback.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CodecHalEvent {
+    enum CodecHalEventId id; /**< Event type */
+    int errorCode;           /**< Error code, valid when id is ERROR */
+    unsigned int data1;      /**< Event data 1 */
+    unsigned int data2;      /**< Event data 2 */
+    unsigned char[] data;    /**< Event data payload, valid when id is STREAM_INFO */
+};
+
+/**
+ * @brief Enumerates the single decode parameter types.
+ *
+ * This corresponds to VdecParamType of the decoder service. The value of a parameter is
+ * transferred as {@link VdecParamInfo}.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum VdecParamType {
+    VDEC_PARAM_TYPE_NONE = 0,       /**< No parameter */
+    VDEC_PARAM_TYPE_STANDARD,       /**< Codec standard */
+    VDEC_PARAM_TYPE_PIC_SIZE,       /**< Picture size */
+    VDEC_PARAM_TYPE_PIXEL_FORMAT,   /**< Output pixel format */
+    VDEC_PARAM_TYPE_FRAME_RATE,     /**< Frame rate */
+    VDEC_PARAM_TYPE_STREAM_SINGLE,  /**< Single-buffer stream mode */
+    VDEC_PARAM_TYPE_MAX             /**< Maximum value, invalid type */
+};
+
+/**
+ * @brief Defines the value of one decode parameter.
+ *
+ * The effective member is selected by the parameter type. This corresponds to
+ * VdecParamInfo of the decoder service.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+union VdecParamInfo {
+    int intValue;      /**< Generic integer value */
+    unsigned int uintValue; /**< Generic unsigned integer value */
+    boolean boolValue; /**< Generic boolean value */
+};
+
+/**
+ * @brief Defines the per-standard decode capability.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VdecHalStandardCapability {
+    struct VideoHalRange width;        /**< Supported picture width range */
+    struct VideoHalRange height;       /**< Supported picture height range */
+    struct VideoHalRange frameRate;    /**< Supported frame rate range */
+    struct VideoHalRange bitrateRange; /**< Supported input bit rate range in kbps */
+    unsigned int maxLevelIdc;          /**< Maximum supported level_idc per codec spec:
+                                            H.264: 10 to 52 (31 means Level 3.1);
+                                            H.265: 30 to 186 (93 means Level 3.1) */
+    boolean bitDepth8;                 /**< Whether 8-bit source decode is supported */
+    boolean bitDepth10;                /**< Whether 10-bit source decode is supported */
+};
+
+/**
+ * @brief Defines the decode capabilities of the current chip.
+ *
+ * The per-standard capabilities are indexed by the codec standard value, so adding a new
+ * standard only requires extending the enum, and the capability structure itself does not
+ * change.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VdecHalCapability {
+    boolean[] standardSupport;     /**< Per-standard support bitmap, indexed by
+                                        {@link GraphicFrameStandard} */
+    boolean[] profileSupport;      /**< Per-profile support bitmap, indexed by
+                                        {@link VdecHalProfile} */
+    boolean[] pixelFormatSupport;  /**< Output pixel format support, indexed by
+                                        {@link GraphicFrameFormat} */
+    struct VdecHalStandardCapability[] stdCapability; /**< Per-standard capability, indexed by
+                                                           {@link GraphicFrameStandard} */
+    unsigned int maxConcurrentChannels; /**< Maximum number of concurrent decoder channels */
+    unsigned int maxRefFrameNum;         /**< Maximum number of reference frames */
+};
+
+/**
+ * @brief Defines one decoder buffer: the unified frame description plus the decode-private
+ * fields.
+ *
+ * It is the single rotation type of the decoder input stream and output frame. When it is
+ * used as the input stream buffer, the driver handle must be set before the request, and
+ * <b>isEos</b> marks the end of the stream. The reserved padding of the original structure
+ * is not transferred.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct VdecHalBuffer {
+    struct GraphicFrame frame; /**< Common frame/stream description */
+    unsigned long frameId;     /**< Frame identity from the hardware */
+    unsigned int offset;       /**< Second-plane offset in bytes */
+    boolean isEos;             /**< End-of-stream flag of the input stream */
+    unsigned long pts;         /**< Presentation timestamp in microseconds */
+};
+/** @} */

@@ -1,0 +1,154 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file ICameraHost.idl
+ *
+ * @brief Declares the management interface of the lite camera HDI.
+ *
+ * The camera service uses this interface to register the device status callback, enumerate
+ * the camera devices, prelaunch the device, and exchange vendor data with the driver.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+package ohos.hdi.camera.v1_7.lite.v1_0;
+
+import ohos.hdi.camera.v1_7.lite.v1_0.CameraTypes;
+import ohos.hdi.camera.v1_7.lite.v1_0.ICameraStatusCallback;
+import ohos.hdi.camera.v1_7.lite.v1_0.ICameraVendorDataCallback;
+
+/**
+ * @brief Provides the management capabilities of the lite camera HDI, including the device
+ * enumeration, status callback registration, prelaunch, and vendor data exchange.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+interface ICameraHost {
+    /**
+     * @brief Registers the device status callback.
+     *
+     * @param callbackObj Indicates the status callback to register. For details,
+     * see {@link ICameraStatusCallback}.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the callback is invalid.
+     * @see UnRegisterStatusCallback
+     * @since 7.1
+     * @version 1.0
+     */
+    RegisterStatusCallback([in] ICameraStatusCallback callbackObj);
+
+    /**
+     * @brief Unregisters the device status callback.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the callback is not registered.
+     * @see RegisterStatusCallback
+     * @since 7.1
+     * @version 1.0
+     */
+    UnRegisterStatusCallback();
+
+    /**
+     * @brief Obtains the number of camera devices.
+     *
+     * @param count Indicates the number of camera devices obtained.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} otherwise.
+     * @see GetCameraList
+     * @since 7.1
+     * @version 1.0
+     */
+    GetCameraCount([out] unsigned int count);
+
+    /**
+     * @brief Obtains the device list with the static attributes of all camera devices.
+     *
+     * One call returns the camera ID, name, connection type, position, type, sensor size,
+     * and sensor orientation of each device. The caller obtains the capacity through
+     * {@link GetCameraCount} first and allocates the buffer.
+     *
+     * @param deviceList Indicates the device list obtained.
+     * @param count Indicates the actual number of devices obtained.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the list is invalid or the capacity is zero.
+     * @see GetCameraCount
+     * @since 7.1
+     * @version 1.0
+     */
+    GetCameraList([out] struct CameraDeviceInfo[] deviceList, [out] unsigned int count);
+
+    /**
+     * @brief Prelaunches the camera device.
+     *
+     * The ISP/sensor hardware resources are warmed up in advance so that the subsequent
+     * <b>OpenCamera</b> can complete quickly. If no camera operation follows within a period,
+     * the HAL rolls back the prelaunch automatically (releases the resources and restores the
+     * initial state). This is an asynchronous interface without any callback. If the prelaunch
+     * fails, <b>OpenCamera</b> re-initializes as the fallback.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the prelaunch request is submitted; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the parameter is invalid.
+     * @since 7.1
+     * @version 1.0
+     */
+    Prelaunch();
+
+    /**
+     * @brief Sends the vendor data of an application to the camera driver.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param data Indicates the vendor data to send.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the data is invalid.
+     * @since 7.1
+     * @version 1.0
+     */
+    SendVendorData([in] unsigned int cameraId, [in] unsigned char[] data);
+
+    /**
+     * @brief Registers the vendor data callback of a camera device.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param callbackObj Indicates the vendor data callback to register. For details,
+     * see {@link ICameraVendorDataCallback}.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the callback is invalid.
+     * @see UnRegisterVendorDataCallback
+     * @since 7.1
+     * @version 1.0
+     */
+    RegisterVendorDataCallback([in] unsigned int cameraId, [in] ICameraVendorDataCallback callbackObj);
+
+    /**
+     * @brief Unregisters the vendor data callback of a camera device.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the callback is not registered.
+     * @see RegisterVendorDataCallback
+     * @since 7.1
+     * @version 1.0
+     */
+    UnRegisterVendorDataCallback([in] unsigned int cameraId);
+}
