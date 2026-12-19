@@ -499,7 +499,7 @@ enum VdecParamType {
  * @since 7.1
  * @version 1.0
  */
-union VdecParamInfo {
+struct VdecParamInfo {
     int intValue;      /**< Generic integer value */
     unsigned int uintValue; /**< Generic unsigned integer value */
     boolean boolValue; /**< Generic boolean value */
