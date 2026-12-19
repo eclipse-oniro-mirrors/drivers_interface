@@ -13,7 +13,7 @@
     "name": "drivers_interface_codec",
     "subsystem": "hdf",
     "syscap": [],
-    "adapted_system_type": ["standard", "small"],
+    "adapted_system_type": ["standard", "small", "mini"],
     "rom": "675KB",
     "ram": "7400KB",
     "deps": {
@@ -30,6 +30,7 @@
       "sub_component": [
         "//drivers/interface/codec/v4_0:codec_idl_target",
         "//drivers/interface/codec/v4_1:codec_idl_target",
+        "//drivers/interface/codec/v4_1/lite:codec_lite",
         "//drivers/interface/codec/image/v2_1:image_idl_target",
         "//drivers/interface/codec/zcodec/v1_0:zcodec_idl_target"
       ],
@@ -109,6 +110,14 @@
             "header_files": [
             ],
             "header_base": "//drivers/interface/codec"
+          }
+        },
+        {
+          "name": "//drivers/interface/codec/v4_1/lite:codec_lite_idl_headers",
+          "header": {
+            "header_files": [
+            ],
+            "header_base": "//drivers/interface/codec/v4_1/lite"
           }
         },
         {

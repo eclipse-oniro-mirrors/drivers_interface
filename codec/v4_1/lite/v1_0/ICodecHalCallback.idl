@@ -1,0 +1,115 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @addtogroup CodecLite
+ * @{
+ *
+ * @brief Defines APIs of the lite video codec module.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @file ICodecHalCallback.idl
+ *
+ * @brief Declares the shared event and buffer callback of the lite video codec HDI.
+ *
+ * This is the converted form of CodecHalCallback of the video codec HAL. The user data
+ * pointer of the HAL is replaced by the callback object itself.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @brief Defines the package path of the lite video codec HDI interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+package ohos.hdi.codec.v4_1.lite.v1_0;
+
+import ohos.hdi.codec.v4_1.lite.v1_0.CodecTypes;
+
+/**
+ * @brief Defines the callback set shared by the decode and encode channels.
+ *
+ * All the callbacks are invoked in an HDI internal thread. The following rules must be
+ * observed:
+ * 1. Do not call Stop, Destroy, or Flush in the callback, which would cause a deadlock.
+ * 2. Do not perform time-consuming operations in the callback. Post them to the service
+ *    thread instead.
+ * 3. The packet and frame structures are invalid after the callback returns. Copy them if
+ *    they need to be kept.
+ *
+ * The lifecycle state changes are reported through {@link OnEvent} with
+ * <b>id</b> being {@link CODEC_HAL_EVENT_STATE_CHANGED}, <b>data1</b> being the
+ * {@link HalCbStateType} value of the lifecycle step, and <b>data2</b> being the return
+ * value of that step.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+[callback] interface ICodecHalCallback {
+    /**
+     * @brief Reports one codec event.
+     *
+     * @param event Indicates the codec event. For details, see {@link CodecHalEvent}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    OnEvent([in] struct CodecHalEvent event);
+
+    /**
+     * @brief Notifies that one encoded stream is ready to be extracted.
+     *
+     * This is the push notification of the encoder output. The stream can also be extracted
+     * through <b>IVenc::AcquireBuffer</b>.
+     *
+     * @param pkt Indicates the encoded stream. For details, see {@link VencHalStream}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    OnEncodedPacket([in] struct VencHalStream pkt);
+
+    /**
+     * @brief Notifies that one decoded frame is ready to be extracted.
+     *
+     * This is the push notification of the decoder output. The frame can also be extracted
+     * through <b>IVdec::AcquireBuffer</b>.
+     *
+     * @param frame Indicates the decoded frame. For details, see {@link VdecHalBuffer}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    OnDecodedFrame([in] struct VdecHalBuffer frame);
+
+    /**
+     * @brief Notifies that the stream frame parameters have changed.
+     *
+     * @param info Indicates the new stream frame parameters. For details,
+     * see {@link VdecHalAttr}.
+     *
+     * @since 7.1
+     * @version 1.0
+     */
+    OnStreamInfo([in] struct VdecHalAttr info);
+}
+/** @} */

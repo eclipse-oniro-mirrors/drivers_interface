@@ -18,6 +18,7 @@
       ],
       "adapted_system_type": [
         "small",
+        "mini",
         "standard"
       ],
       "rom": "675KB",
@@ -37,6 +38,7 @@
         "sub_component": [
           "//drivers/interface/camera/metadata/v1_0:camera_vendor_tag_idl_target",
           "//drivers/interface/camera/v1_7:camera_idl_target",
+          "//drivers/interface/camera/v1_7/lite:camera_lite",
           "//drivers/interface/camera/v1_6:camera_idl_target",
           "//drivers/interface/camera/v1_5:camera_idl_target",
           "//drivers/interface/camera/v1_4:camera_idl_target",
@@ -97,6 +99,13 @@
               ],
               "header_base": "//drivers/interface/camera"
             }
+          },
+          {
+            "name": "//drivers/interface/camera/v1_7/lite:camera_lite_idl_headers",
+            "header": {
+                "header_files": [],
+                "header_base": "//drivers/interface/camera/v1_7/lite"
+             }
           },
           {
             "name": "//drivers/interface/camera/v1_6:libcamera_stub_1.6",

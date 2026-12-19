@@ -1,0 +1,168 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @addtogroup HdiAudioLite
+ * @{
+ *
+ * @brief Provides unified APIs for the lite audio service to access audio drivers.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @file IAudioCapture.idl
+ *
+ * @brief Declares the audio capture interface of the lite audio HDI.
+ *
+ * Capture is a push model: the HAL pushes the captured audio bytes through the registered
+ * {@link IAudioCallback} callback, and no pull interface is provided. The callback must be
+ * registered through {@link RegCallback} before <b>Start</b>.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @brief Defines the package path of the lite audio HDI interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+package ohos.hdi.audio.v6_2.lite.v1_0;
+
+import ohos.hdi.audio.v6_2.lite.v1_0.AudioTypes;
+import ohos.hdi.audio.v6_2.lite.v1_0.IAudioCallback;
+
+/**
+ * @brief Provides the capabilities of audio capturing, including controlling the data stream,
+ * querying the position, and setting the volume and mute state.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+interface IAudioCapture {
+    /**
+     * @brief Starts capturing.
+     *
+     * The COMMON instance starts the common record path, and the ASSIST instance starts the
+     * assist path; the MODEM and VOIP instances are triggered by the render side of the call,
+     * so this call only verifies that the instance is usable and succeeds. The STARTED state
+     * is reported through the {@link IAudioCallback} callback.
+     *
+     * @param captureId Indicates the capture instance ID.
+     *
+     * @return Returns <b>0</b> if the start request is submitted; returns a negative
+     * value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Start([in] unsigned int captureId);
+
+    /**
+     * @brief Stops capturing.
+     *
+     * The COMMON instance stops the common record path, and the ASSIST instance stops the
+     * assist path; the MODEM and VOIP instances are triggered by the render side of the
+     * call, so this call only verifies that the instance is usable and succeeds. The
+     * STOPPED state is reported through the {@link IAudioCallback} callback.
+     *
+     * @param captureId Indicates the capture instance ID.
+     *
+     * @return Returns <b>0</b> if the stop request is submitted; returns a negative
+     * value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    Stop([in] unsigned int captureId);
+
+    /**
+     * @brief Obtains the capture position.
+     *
+     * Not implemented yet. The timestamp is zeroed.
+     *
+     * @param time Indicates the capture timestamp obtained.
+     * @param captureId Indicates the capture instance ID.
+     *
+     * @return Returns <b>0</b> if the operation is successful; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetCapturePosition([out] struct AudioTimeStamp time, [in] unsigned int captureId);
+
+    /**
+     * @brief Sets the capture mute state.
+     *
+     * The MODEM instance applies the mute through the modem call mute, the VOIP instance
+     * is an empty implementation, and the other instances only record the state; every
+     * instance records the state so {@link GetMute} can query it.
+     *
+     * @param mute Specifies whether to mute the capture.
+     * @param captureId Indicates the capture instance ID.
+     *
+     * @return Returns <b>0</b> if the operation is successful; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    SetMute([in] boolean mute, [in] unsigned int captureId);
+
+    /**
+     * @brief Obtains the capture mute state.
+     *
+     * @param mute Indicates the mute state recorded by {@link SetMute}.
+     * @param captureId Indicates the capture instance ID.
+     *
+     * @return Returns <b>0</b> if the operation is successful; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetMute([out] boolean mute, [in] unsigned int captureId);
+
+    /**
+     * @brief Obtains the sampling attributes saved at capture creation.
+     *
+     * @param attrs Indicates the sampling attributes obtained.
+     * @param captureId Indicates the capture instance ID.
+     *
+     * @return Returns <b>0</b> if the attributes are obtained; returns a negative
+     * value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetSampleAttributes([out] struct AudioSampleAttributes attrs, [in] unsigned int captureId);
+
+    /**
+     * @brief Registers the reply callback of the capture instance.
+     *
+     * The HDI implementation saves the callback object and registers a static wrapper to the
+     * HAL: the COMMON instance registers the common record reply callback, and the ASSIST
+     * instance registers the assist reply callback; the MODEM instance does not save the
+     * callback, and the VOIP instance only saves the upper callback so the render side
+     * wrapper can forward the DATA events. The command IDs reported by the callback
+     * are values of {@link AudioCallbackCmd}, so the upper layer does not need to include any
+     * HAL header. Each instance allows only one registration.
+     *
+     * @param callback Indicates the callback to register.
+     * @param captureId Indicates the capture instance ID.
+     *
+     * @return Returns <b>0</b> if the callback is registered; returns <b>-4</b> if the callback
+     * is already registered; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    RegCallback([in] IAudioCallback callbackObj, [in] unsigned int captureId);
+}
+/** @} */

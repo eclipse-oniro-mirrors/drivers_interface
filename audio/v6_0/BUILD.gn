@@ -18,6 +18,14 @@ if (defined(ohos_lite)) {
     deps = []
     public_configs = []
   }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("audio_idl_headers") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("libaudio_stub_6.0") {
+  }
 } else {
   hdi("audio") {
     module_name = "audio_service"
