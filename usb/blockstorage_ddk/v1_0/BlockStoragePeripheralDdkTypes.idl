@@ -18,7 +18,7 @@
  *
  * @brief Provides the enumerated variables, structures, and macros used in BlockStorage DDK APIs.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 
@@ -27,7 +27,7 @@ package ohos.hdi.usb.blockstorage_ddk.v1_0;
 /**
  * @brief Capability bitmap — reported in BlockStorageDeviceInfo.capabilities.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 enum BlockStorageCapability : unsigned int {
@@ -43,7 +43,7 @@ enum BlockStorageCapability : unsigned int {
  *
  * Identity is prepared at Open; capacity is updated by explicit ReadCapacity.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 struct BlockStorageDeviceInfo {
@@ -64,7 +64,7 @@ struct BlockStorageDeviceInfo {
  *
  * Populated after each SCSI command; returned by GetLastError.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 struct BlockStorageErrorDetail {
@@ -76,7 +76,7 @@ struct BlockStorageErrorDetail {
     unsigned int scsiStatus;
 };
 
-/** 单次命令响应，数据阶段长度单位为字节。 */
+/** Single-command response; data-stage lengths are in bytes. */
 struct BlockStorageResponse {
     unsigned char status;
     unsigned char[] senseData;
@@ -90,7 +90,7 @@ struct BlockStorageResponse {
     unsigned int transferredLength;
 };
 
-/** 普通块读写的共享范围。 */
+/** Shared-memory range for ordinary block reads and writes. */
 struct BlockStorageIORequest {
     unsigned long lba;
     unsigned int count;
@@ -99,7 +99,7 @@ struct BlockStorageIORequest {
     unsigned int bufferLength;
 };
 
-/** 原始介质控制字节及毫秒超时。 */
+/** Raw media-control bytes and timeout in milliseconds. */
 struct BlockStorageStartStopRequest {
     unsigned char byte1;
     unsigned char byte4;

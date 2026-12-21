@@ -16,9 +16,9 @@
 /**
  * @file IAudioDdk.idl
  *
- * @brief 声明访问 USB 音频设备的 Audio DDK 服务接口。
+ * @brief Declares Audio DDK service interfaces for accessing USB audio devices.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 
@@ -27,44 +27,52 @@ package ohos.hdi.usb.audio_ddk.v1_0;
 import ohos.hdi.usb.audio_ddk.v1_0.AudioDdkTypes;
 
 /**
- * @brief Audio DDK 服务接口，负责设备访问、配置、音频传输和控制请求。
+ * @brief Audio DDK service for device access, configuration, audio transfers, and control requests.
  */
 interface IAudioDdk
 {
-    // 校验模块访问权限，连接管理由客户端 C API 负责。
+    // Verifies module permission. The client C API manages connections.
     Init();
 
     Release();
 
-    // 按 USB 总线号和设备地址独占打开设备，返回本次打开的设备地址。
+    /**
+     * @brief Exclusively opens the entire USB audio device.
+     * @param deviceId USB bus number in the upper 32 bits and device address in the lower 32 bits.
+     * @param interfaceIndex Interface initially claimed; it does not create an independent per-interface session.
+     * @param dev Output device address identifying this exclusive Open.
+     * @return AUDIO_DDK_INVALID_OPERATION if the device is opening, already open, or awaiting cleanup.
+     * Select playback or capture configurations through this same device reference.
+     * Reopen only after Close has completed cleanup. Separate simultaneous opens of playback and capture
+     * interfaces on the same USB device are not supported.
+     */
     Open([in] unsigned long deviceId, [in] unsigned char interfaceIndex, [out] struct AudioDdkDevice dev);
 
-    // 关闭成功后客户端才能销毁句柄；尚有资源时保留重试机会。
+    // Destroy the client handle only after successful Close; retain it for retry while resources remain.
     Close([in] struct AudioDdkDevice dev);
 
     StartPlay([in] struct AudioDdkDevice dev);
 
     StopPlay([in] struct AudioDdkDevice dev);
 
-
-
+    /** Stop capture started by StartCaptureRead and wake pending readers. */
     StopCapture([in] struct AudioDdkDevice dev);
 
-    // 播放排空后停止；采集要求先停止，剩余数据由客户端读取并交付。
+    // Drains playback and stops it. Stop capture first; the client reads and delivers its remaining data.
     Drain([in] struct AudioDdkDevice dev, [in] unsigned char direction);
 
-    // 清除已停止方向的待处理数据和相关状态，保留配置及连接。
+    // Discards pending data and related state while retaining the configuration and connection.
     Flush([in] struct AudioDdkDevice dev, [in] unsigned char direction);
 
-    // len 保留原始请求长度，writtenLen 返回实际接受的完整帧字节数。
+    // len retains the original requested length; writtenLen reports accepted complete-frame bytes.
     Write([in] struct AudioDdkDevice dev, [in] unsigned char[] data, [in] unsigned int len,
         [out] int writtenLen);
 
-    // 返回实际读取字节数和本次取走的溢出事件快照。
+    // Returns actual read bytes and the overflow-event snapshot consumed by this read.
     Read([in] struct AudioDdkDevice dev, [out] unsigned char[] data, [in] unsigned int len,
         [out] int readLen, [out] boolean overflow);
 
-    // 音量单位为 1/256 dB；channel 为 0 时访问主控，1～N 访问逻辑声道。
+    // Volume uses units of 1/256 dB. Channel 0 is master; channels 1 through N are logical channels.
     SetVolume([in] struct AudioDdkDevice dev, [in] unsigned char direction,
         [in] unsigned char channel, [in] short volume);
 
@@ -83,7 +91,22 @@ interface IAudioDdk
     GetControlCapabilities([in] struct AudioDdkDevice dev, [in] unsigned char direction,
         [in] unsigned char channel, [out] struct AudioControlCapabilities capabilities);
 
-    // 原样转发控制字段；OUT 使用 data，IN 返回 rxData 和实际长度。
+    /**
+     * @brief Sends a vendor-specific USB control request.
+     * @permission ohos.permission.ACCESS_DDK_AUDIO
+     * @param dev Exclusively opened device reference.
+     * @param requestType USB bmRequestType. Only (requestType & 0x60) == 0x40 is accepted.
+     * @param request USB bRequest code.
+     * @param value USB wValue parameter.
+     * @param index USB wIndex parameter.
+     * @param data OUT payload; ignored for IN requests.
+     * @param dataLen OUT payload length or IN reception capacity, from 0 through 65535 bytes.
+     * For OUT, data must contain at least dataLen bytes. Zero permits a request without a data stage.
+     * @param rxData IN response containing the actual received bytes; empty for OUT.
+     * @param transferred Actual transferred byte count; never exceeds dataLen on success.
+     * @return AUDIO_DDK_INVALID_PARAMETER for standard, class, or reserved request types or invalid lengths.
+     * Request direction and recipient are retained. Standard device-state requests must not use this interface.
+     */
     SendVendorRequest([in] struct AudioDdkDevice dev, [in] unsigned char requestType,
         [in] unsigned char request, [in] unsigned short value, [in] unsigned short index,
         [in] unsigned char[] data, [in] unsigned int dataLen,
@@ -97,10 +120,21 @@ interface IAudioDdk
 
     SetClockSource([in] struct AudioDdkDevice dev, [in] unsigned char clockId);
 
-    // 统一采集启动入口；更新后的客户端、代理桩和服务按同一接口版本部署。
+    /**
+     * Start capture for pull delivery. The client waits for frames with ReadCaptureWait
+     * and invokes the application callback locally, avoiding reverse IPC.
+     */
     StartCaptureRead([in] struct AudioDdkDevice dev);
 
-    /** 同步等待完整 PCM 帧、停止、清空或终止错误；generation 标识清空边界。 */
+    /**
+     * Synchronously waits for complete PCM frames, stop, flush, or a terminal error.
+     * generation is owned by the service and advanced by Flush, not by individual read requests.
+     * Start with zero for a new Open and reuse the returned nextGeneration on subsequent successful calls.
+     * During active delivery, an older generation returns CAPTURE_READ_INTERRUPTED without consuming data.
+     * Adopt nextGeneration before retrying. A generation ahead of the service counter returns AUDIO_DDK_INVALID_PARAMETER.
+     * Neither mismatch consumes frames or clears a pending overflow report.
+     * Stop/Close termination takes precedence over resynchronizing an older generation.
+     */
     ReadCaptureWait([in] struct AudioDdkDevice dev, [in] unsigned int len,
         [in] boolean drain, [in] unsigned long generation, [out] unsigned char[] data,
         [out] boolean overflow, [out] unsigned int state, [out] unsigned long nextGeneration);

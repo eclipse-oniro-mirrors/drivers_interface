@@ -15,110 +15,110 @@
 
 /**
  * @file NetworkPeripheralDdkTypes.idl
- * @brief 定义网络 DDK 的 IPC 协议枚举、设备信息、统计和错误类型。
- * @since 5.1
+ * @brief Defines network DDK IPC protocols, device information, statistics, and error types.
+ * @since 7.0
  * @version 1.0
  */
 
 package ohos.hdi.usb.network_ddk.v1_0;
 
 /**
- * @brief USB 网络设备协议类型。
- * @since 5.1
+ * @brief USB network device protocol.
+ * @since 7.0
  * @version 1.0
  */
 enum NetworkProtocol : unsigned int {
     NETWORK_PROTO_CDC_ECM  = 0,
     NETWORK_PROTO_CDC_NCM  = 1,
     NETWORK_PROTO_RNDIS    = 2,
-    // 预留的 MBIM 协议编码。
+    // Reserved MBIM protocol code.
     NETWORK_PROTO_CDC_MBIM = 3,
     NETWORK_PROTO_UNKNOWN  = 0xFF,
 };
 
 /**
- * @brief 设备身份与当前已确认属性的聚合快照。
- * @since 5.1
+ * @brief Combined snapshot of device identity and currently confirmed properties.
+ * @since 7.0
  * @version 1.0
  */
 struct NetworkDeviceInfo {
-    // USB 厂商编号。
+    // USB vendor ID.
     unsigned short vid;
-    // USB 产品编号。
+    // USB product ID.
     unsigned short pid;
-    // 当前已确认的工作 MAC，固定 6 字节。
+    // Currently confirmed six-byte working MAC address.
     List<unsigned char> mac;
-    // 当前功能的控制接口号。
+    // Control interface number for this function.
     unsigned char  controlInterface;
-    // 与控制接口关联的数据接口号。
+    // Data interface number associated with the control interface.
     unsigned char  dataInterface;
-    // 完整帧上限，包含基础以太网头、不含 FCS。
+    // Complete-frame limit including base Ethernet header and excluding FCS.
     unsigned int   maxFrameSize;
-    // ECM/NCM 使用的基础封装 MTU，单位为字节。
+    // Base-encapsulation MTU used by ECM/NCM, in bytes.
     unsigned int   maxSegmentSize;
     enum NetworkProtocol protocol;
-    // 设备及实现支持的公开能力位图。
+    // Public capabilities supported by the device and implementation.
     unsigned int   capabilities;
 };
 
 /**
- * @brief 服务端软件流量及错误计数。
- * @since 5.1
+ * @brief Service software traffic and error counters.
+ * @since 7.0
  * @version 1.0
  */
 struct NetworkStats {
-    // 累计接收字节数，按原始完整帧计数。
+    // Received bytes counted as original complete frames.
     unsigned long rxBytes;
-    // 实际完成发送的原始帧字节数，不含 NTB/RNDIS 封装。
+    // Original frame bytes whose transmission completed, excluding NTB/RNDIS encapsulation.
     unsigned long txBytes;
-    // 累计接收帧数。
+    // Received frame count.
     unsigned long rxPackets;
-    // 累计实际发送完成的帧数。
+    // Frame count whose transmission actually completed.
     unsigned long txPackets;
-    // USB 接收、拆帧及接收内存分配错误数。
+    // USB reception, frame parsing, and receive allocation errors.
     unsigned long rxErrors;
-    // 实际发送相关错误数。
+    // Actual transmit-related errors.
     unsigned long txErrors;
-    // 等待接收队列满时丢弃的新帧数。
+    // New frames discarded because the receive queue was full.
     unsigned long rxDropped;
-    // 异步发送接受后舍弃的帧数。
+    // Frames discarded after asynchronous transmit acceptance.
     unsigned long txDropped;
 };
 
 /**
- * @brief 最近记录的错误诊断。
- * @since 5.1
+ * @brief Most recently recorded error diagnostics.
+ * @since 7.0
  * @version 1.0
  */
 struct NetworkErrorDetail {
-    // 公开错误类别。
+    // Public error category.
     int errorCode;
-    // 相应操作记录的原始错误值；USB 传输路径保留 errno。
+    // Original operation error; USB transfer paths retain errno.
     int nativeError;
-    // 可读诊断文本。
+    // Human-readable diagnostics.
     String description;
     enum NetworkProtocol protocol;
 };
 
 /**
- * @brief 服务设备引用，供 IPC 请求定位当前打开实例。
- * @since 5.1
+ * @brief Service device reference used to locate the current Open instance for IPC requests.
+ * @since 7.0
  * @version 1.0
  */
 struct NetworkDdkDevice {
-    /** 本次 USB 枚举对应的设备标识。 */
+    /** Device identifier for the current USB enumeration. */
     unsigned long deviceId;
 };
 
-/** 连接与监听的组合快照；监听独立于数据 Start/Stop。 */
+/** Combined link and monitoring snapshot; monitoring is independent of data Start/Stop. */
 struct NetworkLinkStateInfo {
-    // 连接状态：0 断开、1 连接、2 未知。
+    // Link state: 0 down, 1 up, 2 unknown.
     unsigned int linkState;
-    // 监听状态：0 运行、1 失效；与连接状态分别解释。
+    // Monitoring state: 0 running, 1 failed; interpreted separately from link state.
     unsigned int monitorState;
 };
 
-/** 客户端等待结果。空闲超时继续等待，停止时回到本地休眠。 */
+/** Client wait result. Continue waiting after an idle timeout; sleep locally when stopped. */
 enum NetworkReadState : unsigned int {
     NETWORK_READ_CONTINUE = 0,
     NETWORK_READ_READY = 1,

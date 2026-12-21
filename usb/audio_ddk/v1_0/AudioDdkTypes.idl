@@ -16,33 +16,37 @@
 /**
  * @file AudioDdkTypes.idl
  *
- * @brief 定义 Audio DDK IPC 使用的枚举和数据结构。
+ * @brief Defines enumerations and data structures used by Audio DDK IPC.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 
 package ohos.hdi.usb.audio_ddk.v1_0;
 
 /**
- * @brief USB 设备地址，由总线号和设备地址共同标识设备。
+ * @brief Address of an exclusively opened USB audio device, not an interface-specific session handle.
  *
- * @since 5.1
+ * A single Open owns the entire device, including its supported playback and capture paths.
+ * The service rejects a second Open for the same device while opening, open, or awaiting cleanup,
+ * regardless of process identity or interfaceIndex. Reopen only after Close completes resource cleanup.
+ *
+ * @since 7.0
  * @version 1.0
  */
 struct AudioDdkDevice {
-    /** USB 总线号。 */
+    /** USB bus number. */
     unsigned int busNum;
-    /** USB 设备地址。 */
+    /** USB device address. */
     unsigned int devAddr;
 };
 
 /**
- * @brief 整数 PCM 样本格式及存储容器。
+ * @brief Integer PCM sample formats and storage containers.
  *
- * 多字节样本采用 UAC 小端排列；AUDIO_PCM_24_IN32 使用 32 位容器的高 24 位保存有效数据，低 8 位为 0。
+ * Multibyte samples use UAC little-endian order. AUDIO_PCM_24_IN32 stores data in the upper 24 bits, with the lower 8 bits zero.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 enum AudioPcmFormat {
@@ -55,36 +59,36 @@ enum AudioPcmFormat {
 };
 
 /**
- * @brief 一套完整音频配置；字段含义与公开 C API 保持一致。
+ * @brief A complete audio configuration, with field semantics matching the public C API.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 struct AudioParamsInfo {
-    unsigned int sampleRate;         /**< 采样率，单位为 Hz。 */
-    unsigned char channels;          /**< 交错 PCM 的逻辑声道数。 */
-    enum AudioPcmFormat format;      /**< 整数 PCM 格式及存储容器。 */
-    unsigned char direction;         /**< 方向：0 为播放，1 为采集。 */
-    unsigned char endpoint;          /**< USB 等时端点地址。 */
-    unsigned short maxPacketSize;    /**< 每服务间隔的最大有效传输字节数。 */
+    unsigned int sampleRate;         /**< Sample rate in Hz. */
+    unsigned char channels;          /**< Number of interleaved logical PCM channels. */
+    enum AudioPcmFormat format;      /**< Integer PCM format and storage container. */
+    unsigned char direction;         /**< Direction: 0 for playback, 1 for capture. */
+    unsigned char endpoint;          /**< USB isochronous endpoint address. */
+    unsigned short maxPacketSize;    /**< Maximum effective bytes transferred per service interval. */
 };
 
 /**
- * @brief UAC 定点音量的单段量程，单位为 1/256 dB。
+ * @brief Single UAC fixed-point volume range, in units of 1/256 dB.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 struct AudioVolumeRange {
-    short min;         /**< 最小有限音量，单位为 1/256 dB。 */
-    short max;         /**< 最大有限音量，单位为 1/256 dB。 */
-    unsigned short step; /**< 设备声明的调整步进，单位为 1/256 dB。 */
+    short min;         /**< Minimum finite volume, in units of 1/256 dB. */
+    short max;         /**< Maximum finite volume, in units of 1/256 dB. */
+    unsigned short step; /**< Device-reported adjustment step, in units of 1/256 dB. */
 };
 
 /**
- * @brief 所选方向和控制声道的音量、静音能力。
+ * @brief Volume and mute capabilities for the selected direction and control channel.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 struct AudioControlCapabilities {
@@ -95,18 +99,18 @@ struct AudioControlCapabilities {
 };
 
 /**
- * @brief 真实时钟源的标识、控制能力与名称。
+ * @brief Identity, control capabilities, and name of an actual clock source.
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 struct AudioClockSourceInfo {
-    unsigned char clockId;           /**< 设备真实时钟源 ID。 */
-    unsigned char controls;          /**< 保留 Clock Source 的真实 bmControls 字段。 */
-    unsigned char[] clockName;       /**< 时钟源名称。 */
+    unsigned char clockId;           /**< Actual device clock-source ID. */
+    unsigned char controls;          /**< The Clock Source's original bmControls field. */
+    unsigned char[] clockName;       /**< Clock-source name. */
 };
 
-/** 内部等待读取的正常结束状态，由客户端 C API 转换为交付动作。 */
+/** Internal wait-read completion states translated into delivery actions by the client C API. */
 enum AudioCaptureReadState {
     CAPTURE_READ_DATA = 0,
     CAPTURE_READ_STOPPED = 1,

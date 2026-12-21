@@ -15,11 +15,11 @@
 
 /**
  * @file INetworkPeripheralDdk.idl
- * @brief 声明 USB 网络设备访问的 HDI 接口。
+ * @brief Declares HDI interfaces for accessing USB network devices.
  *
- * 以完整以太网帧为统一抽象；ECM/NCM/RNDIS 在 Open 完成协议准备。
- * 服务负责设备协议及资源管理，应用负责 IP 协议栈、DHCP 及自身业务策略。
- * @since 5.1
+ * Uses complete Ethernet frames as the common abstraction. Open prepares ECM/NCM/RNDIS protocols.
+ * The service manages device protocols and resources; applications provide IP, DHCP, and business policies.
+ * @since 7.0
  * @version 1.0
  */
 
@@ -28,233 +28,238 @@ package ohos.hdi.usb.network_ddk.v1_0;
 import ohos.hdi.usb.network_ddk.v1_0.NetworkPeripheralDdkTypes;
 
 /**
- * @brief USB 网络 DDK 服务接口。
+ * @brief USB network DDK service interface.
  */
 interface INetworkPeripheralDdk
 {
     /**
-     * @brief 初始化网络 DDK 服务访问。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @brief Initializes network DDK service access.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     Init();
 
     /**
-     * @brief 结束本模块的服务访问。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @brief Ends service access for this module.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     Release();
 
     /**
-     * @brief 按设备标识打开并准备本次设备访问。
+     * @brief Opens a device by its identifier and prepares this access session.
      *
-     * ECM/NCM/RNDIS 在此完成协议及能力准备，成功才交付设备和完整帧上限。
+     * Prepares ECM/NCM/RNDIS protocols and capabilities before returning the device and complete-frame limit.
      *
-     * @param deviceId 本次 USB 枚举对应的设备标识。
-     * @param dev 输出设备引用。
-     * @param maxFrameSize 输出本次完整帧工作上限，供客户端保存本次约定。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param deviceId Identifier for the current USB enumeration.
+     * @param dev Output device reference.
+     * @param maxFrameSize Output complete-frame limit retained by the client for this session.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     Open([in] unsigned long deviceId, [out] struct NetworkDdkDevice dev, [out] unsigned int maxFrameSize);
 
     /**
-     * @brief 关闭设备，成功回收后才移除服务表项。
+     * @brief Closes a device and removes its service-table entry only after successful cleanup.
      *
-     * 正常关闭前，由应用完成业务并显式注销两类回调。
+     * Finish application operations and explicitly unregister both callback types before normal Close.
      *
-     * @param dev 设备引用。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     Close([in] struct NetworkDdkDevice dev);
 
     /**
-     * @brief 启用已准备的主机数据收发。
+     * @brief Enables the prepared host data path.
      *
-     * 所有支持协议的准备在 Open 完成，Start 仅启动已准备的数据通路。
+     * Open prepares all supported protocols. Start only activates the prepared data path.
      *
-     * @param dev 设备引用。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     Start([in] struct NetworkDdkDevice dev);
 
     /**
-     * @brief 停止主机收发并保留设备引用。
+     * @brief Stops host transfers while retaining the device reference.
      *
-     * 保留回调登记、工作信息和独立通知监听；RNDIS 取消发送并等待最终回收。
+     * Retains callbacks, session information, and independent notifications. RNDIS cancels sends and waits for final cleanup.
      *
-     * @param dev 设备引用。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     Stop([in] struct NetworkDdkDevice dev);
 
     /**
-     * @brief 查询 Open 识别的设备协议。
+     * @brief Queries the protocol identified by Open.
      *
-     * @param dev 设备引用。
-     * @param protocol 输出协议类型。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param protocol Output protocol type.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     GetProtocol([in] struct NetworkDdkDevice dev, [out] unsigned int protocol);
 
     /**
-     * @brief 获取设备身份及已确认属性的快照。
+     * @brief Retrieves device identity and confirmed properties.
      *
-     * @param dev 设备引用。
-     * @param info 输出聚合设备信息。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param info Output combined device information.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     GetDeviceInfo([in] struct NetworkDdkDevice dev, [out] struct NetworkDeviceInfo info);
 
     /**
-     * @brief 查询当前提供的能力位图。
+     * @brief Queries currently available capabilities.
      *
-     * @param dev 设备引用。
-     * @param capFlags 输出 NETWORK_CAP_* 位图。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param capFlags Output NETWORK_CAP_* bitmap.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     GetCapabilities([in] struct NetworkDdkDevice dev, [out] unsigned int capFlags);
 
     /**
-     * @brief 获取已确认的设备工作 MAC。
+     * @brief Retrieves the confirmed working MAC address.
      *
-     * @param dev 设备引用。
-     * @param mac 输出 6 字节地址。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param mac Output six-byte address.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     GetMacAddr([in] struct NetworkDdkDevice dev, [out] List<unsigned char> mac);
 
     /**
-     * @brief 设置受支持的设备工作 MAC。
+     * @brief Sets the working MAC address when supported.
      *
-     * NCM 要求停止态，整个重配置完成才返回成功。
+     * NCM requires a stopped data path; success is returned only after the complete reconfiguration.
      *
-     * @param dev 设备引用。
-     * @param mac 输入 6 字节地址。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param mac Input six-byte address.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     SetMacAddr([in] struct NetworkDdkDevice dev, [in] List<unsigned char> mac);
 
     /**
-     * @brief 获取本次使用的 MTU，单位为字节。
+     * @brief Retrieves the session MTU in bytes.
      *
-     * @param dev 设备引用。
-     * @param mtu 输出 MTU。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param mtu Output MTU.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     GetMtu([in] struct NetworkDdkDevice dev, [out] unsigned int mtu);
 
     /**
-     * @brief 获取当前连接与设备通知监听的组合状态。
+     * @brief Retrieves combined link and notification-monitoring state.
      *
-     * 成功查询返回包含连接和监听状态的快照，其中可包含 UNKNOWN 或 FAILED。
+     * A successful query returns a snapshot that may contain UNKNOWN or FAILED states.
      *
-     * @param dev 设备引用。
-     * @param info 输出连接和监听状态。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param info Output link and monitoring states.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     GetLinkState([in] struct NetworkDdkDevice dev, [out] struct NetworkLinkStateInfo info);
 
     /**
-     * @brief 透传应用选择的以太网包过滤位图。
+     * @brief Passes through the application's Ethernet packet-filter bitmap.
      *
-     * @param dev 设备引用。
-     * @param filterBitmap NETWORK_FILTER_* 标志的组合。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param filterBitmap Combination of NETWORK_FILTER_* flags.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     SetPacketFilter([in] struct NetworkDdkDevice dev, [in] unsigned short filterBitmap);
 
     /**
-     * @brief 设置组播地址表。
+     * @brief Sets the multicast address table.
      *
-     * @param dev 设备引用。
-     * @param macList 连续地址数据，每条 6 字节。
-     * @param count 地址数，为 0 时清空。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param macList Contiguous address data, six bytes per entry.
+     * @param count Address count; zero clears the table.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     SetMulticastFilter([in] struct NetworkDdkDevice dev, [in] List<unsigned char> macList, [in] unsigned int count);
 
     /**
-     * @brief 提交完整以太网帧。
+     * @brief Submits a complete Ethernet frame.
      *
-     * ECM 成功表示 USB 写入完成，NCM 表示已接受，RNDIS 表示 USB 已接受异步请求。
+     * ECM success means USB write completion; NCM means acceptance; RNDIS means USB accepted an asynchronous request.
      *
-     * @param dev 设备引用。
-     * @param data 完整帧数据。
-     * @param len 原始帧长，单位为字节。
-     * @param bytesSent ECM 已完成或 NCM/RNDIS 已接受的原始字节数。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param data Complete frame data.
+     * @param len Original frame length in bytes.
+     * @param bytesSent Original bytes completed by ECM or accepted by NCM/RNDIS.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     Send([in] struct NetworkDdkDevice dev, [in] unsigned char[] data, [in] unsigned int len, [out] int bytesSent);
 
     /**
-     * @brief 获取服务端软件统计。
+     * @brief Retrieves service software statistics.
      *
-     * @param dev 设备引用。
-     * @param stats 输出统计快照。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param stats Output statistics snapshot.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     GetStats([in] struct NetworkDdkDevice dev, [out] struct NetworkStats stats);
 
     /**
-     * @brief 获取最近记录的错误诊断。
+     * @brief Retrieves the most recently recorded error diagnostics.
      *
-     * @param dev 设备引用。
-     * @param errorDetail 输出最近记录的诊断。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param errorDetail Output most recent diagnostics.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     GetLastError([in] struct NetworkDdkDevice dev, [out] struct NetworkErrorDetail errorDetail);
 
     /**
-     * @brief 透传应用给定的 USB 控制请求。
+     * @brief Sends a vendor-specific USB control request supplied by the application.
      *
-     * 检查接口及长度合法性后传送应用载荷。
+     * Validates request type, device access, and length before transferring the payload.
      *
-     * @param dev 设备引用。
-     * @param requestType USB bmRequestType，含方向。
-     * @param request USB bRequest 请求码。
-     * @param value USB wValue 参数。
-     * @param index USB wIndex 参数。
-     * @param data OUT 方向输入载荷。
-     * @param dataLen OUT 字节数或 IN 接收容量。
-     * @param rxData IN 方向响应数据。
-     * @param bytesTransferred 输出实际传输字节数。
-     * @return 0 表示成功，否则返回服务或 IPC 错误码。
-     * @since 5.1
+     * @param dev Device reference.
+     * @param requestType USB bmRequestType, including direction. Bits 6:5 must be 0b10 for a vendor-specific request.
+     * @param request USB bRequest code.
+     * @param value USB wValue parameter.
+     * @param index USB wIndex parameter.
+     * @param data OUT payload; ignored for IN requests.
+     * @param dataLen OUT payload length or IN reception capacity, from 0 through 65535 bytes.
+     * For OUT, data must contain at least dataLen bytes. Zero permits a request without a data stage.
+     * @param rxData IN response data; empty for OUT requests.
+     * @param bytesTransferred Actual transferred byte count; never exceeds dataLen on success.
+     * @permission ohos.permission.ACCESS_DDK_NETWORK
+     * Returns NETWORK_DDK_INVALID_PARAMETER for standard, class, or reserved request types or invalid lengths.
+     * Only (requestType & 0x60) == 0x40 is accepted. Direction and recipient are retained.
+     * Standard device-state requests must not use this interface.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
      * @version 1.0
      */
     SendVendorRequest([in] struct NetworkDdkDevice dev, [in] unsigned char requestType,
@@ -262,19 +267,19 @@ interface INetworkPeripheralDdk
         [in] unsigned char[] data, [in] unsigned int dataLen,
         [out] unsigned char[] rxData, [out] int bytesTransferred);
 
-    /** ECM/NCM 本地发送结束模式：0 为补零字节，1 为 ZLP；在停止态设置。 */
+    /** ECM/NCM transmit termination mode: 0 for padding, 1 for ZLP; set while stopped. */
     SetTxTerminationMode([in] struct NetworkDdkDevice dev, [in] unsigned int mode);
 
-    /** 订阅完整以太网帧并返回服务端当前收发状态。 */
+    /** Subscribes to complete Ethernet frames and returns the service's current transfer state. */
     SubscribeRx([in] struct NetworkDdkDevice dev, [out] boolean running);
-    /** 有限等待后按队列顺序返回整帧批次和各帧长度。 */
+    /** After a bounded wait, returns queued complete-frame batches and each frame's length in order. */
     ReadRxWait([in] struct NetworkDdkDevice dev, [out] List<unsigned char> data,
         [out] List<unsigned int> frameLengths, [out] unsigned int state);
     UnsubscribeRx([in] struct NetworkDdkDevice dev);
 
-    /** 订阅链路状态并保留初始快照。 */
+    /** Subscribes to link state and retains the initial snapshot. */
     SubscribeLink([in] struct NetworkDdkDevice dev);
-    /** 交付初始快照、最新变化或终止故障。 */
+    /** Delivers the initial snapshot, most recent change, or terminal failure. */
     ReadLinkWait([in] struct NetworkDdkDevice dev, [out] unsigned int eventType,
         [out] struct NetworkLinkStateInfo info, [out] unsigned int state);
     UnsubscribeLink([in] struct NetworkDdkDevice dev);

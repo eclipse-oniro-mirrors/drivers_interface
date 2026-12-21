@@ -21,6 +21,7 @@ hdi("audio_ddk") {
     "IAudioDdk.idl",
   ]
 
+  no_other_header_files = true
   language = "cpp"
   mode = "ipc"
   subsystem_name = "hdf"

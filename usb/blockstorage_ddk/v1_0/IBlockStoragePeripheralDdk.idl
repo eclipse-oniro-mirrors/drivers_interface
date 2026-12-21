@@ -22,7 +22,7 @@
  * All I/O goes through /dev/sg* nodes + SG_IO ioctl.
  * Crypto callbacks are applied at the API layer (software encryption).
  *
- * @since 5.1
+ * @since 7.0
  * @version 1.0
  */
 
@@ -43,11 +43,11 @@ interface IBlockStoragePeripheralDdk
 
     GetDeviceInfo([in] unsigned long deviceId, [out] struct BlockStorageDeviceInfo info);
 
-    /** 显式查询容量及本次响应。 */
+    /** Explicit capacity query and its command response. */
     ReadCapacity([in] unsigned long deviceId, [out] unsigned long blockCount,
         [out] unsigned int blockSize, [out] struct BlockStorageResponse response);
 
-    /** 业务数据通过共享映射传输，IPC 只传控制参数及响应。 */
+    /** Payload uses shared mappings. IPC carries control parameters and the response only. */
     Read([in] unsigned long deviceId, [in] struct BlockStorageIORequest request,
         [out] struct BlockStorageResponse response);
     Write([in] unsigned long deviceId, [in] struct BlockStorageIORequest request,
@@ -55,6 +55,27 @@ interface IBlockStoragePeripheralDdk
     Sync([in] unsigned long deviceId, [out] struct BlockStorageResponse response);
     Discard([in] unsigned long deviceId, [in] unsigned long lba, [in] unsigned int count,
         [out] struct BlockStorageResponse response);
+    /**
+     * @brief Transfers a SECURITY PROTOCOL IN or OUT command and its shared-memory payload.
+     * @permission ohos.permission.ACCESS_DDK_BLOCKSTORAGE
+     * @note Depending on the device, protocol, and payload, this command may change credentials, lock
+     * the device, erase encryption keys, or permanently destroy data. The DDK does not interpret or
+     * confirm protocol-specific destructive operations and cannot roll them back.
+     * The existing BlockStorage permission and device ownership checks apply. No separate security-command
+     * permission, protocol whitelist, or secondary authorization is provided by this interface.
+     * The application must validate the target device, protocol payload, and intended operation before submission.
+     * @param deviceId Identifier of the opened device owned by the caller.
+     * @param isIn True for SECURITY PROTOCOL IN, false for SECURITY PROTOCOL OUT.
+     * @param securityProtocol Protocol identifier interpreted by the device.
+     * @param spSpecific Protocol-specific command field.
+     * @param inc512 Whether the transfer length is encoded in 512-byte units.
+     * @param memMapSize Total shared-mapping size in bytes.
+     * @param offset Payload offset within the shared mapping, in bytes.
+     * @param bufferLength Payload length in bytes; a multiple of 512 when inc512 is true.
+     * @param response Command status, valid Sense data, and actual transferred length.
+     * A successful API return does not establish protocol authentication or confirm device command success;
+     * inspect response and interpret protocol payloads according to the device specification.
+     */
     SendSecurityCommand([in] unsigned long deviceId, [in] boolean isIn,
         [in] unsigned char securityProtocol, [in] unsigned short spSpecific, [in] boolean inc512,
         [in] unsigned int memMapSize, [in] unsigned int offset, [in] unsigned int bufferLength,
