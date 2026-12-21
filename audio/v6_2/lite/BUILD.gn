@@ -43,4 +43,8 @@ if (is_lite_system) {
 } else {
   group("audio_lite") {
   }
+  # Standard (L2) build: the hdi_small code generation does not run, and an
+ 	# empty group keeps the inner_kits name (bundle.json) resolvable.
+ 	group("audio_lite_idl_headers") {
+ 	}
 }
