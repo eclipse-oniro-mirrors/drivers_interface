@@ -1,0 +1,259 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @addtogroup HdiAudioLite
+ * @{
+ *
+ * @brief Provides unified APIs for the lite audio service to access audio drivers.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @file IAudioAdapter.idl
+ *
+ * @brief Declares the audio adapter interface of the lite audio HDI.
+ *
+ * The adapter creates and destroys the render/capture instances (four
+ * render paths MUSIC / NOTIFY / MODEM / VOIP and four capture paths COMMON /
+ * ASSIST / MODEM / VOIP, the MODEM / VOIP paths carrying the call scenarios),
+ * records the global adapter settings (microphone mute and audio mode) and
+ * reports the capability bitmaps. It does not start or stop data streams;
+ * the data streams are controlled by {@link IAudioRender} and
+ * {@link IAudioCapture}.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @brief Defines the package path of the lite audio HDI interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+package ohos.hdi.audio.v6_2.lite.v1_0;
+
+import ohos.hdi.audio.v6_2.lite.v1_0.AudioTypes;
+import ohos.hdi.audio.v6_2.lite.v1_0.IAudioRender;
+import ohos.hdi.audio.v6_2.lite.v1_0.IAudioCapture;
+
+/**
+ * @brief Provides the capabilities of the audio adapter, including initializing ports, querying
+ * codec capabilities, and creating or destroying render/capture instances.
+ *
+ * @see IAudioRender
+ * @see IAudioCapture
+ * @since 7.1
+ * @version 1.0
+ */
+interface IAudioAdapter {
+    /**
+     * @brief Initializes all ports of the audio adapter.
+     *
+     * The ports are fixed (speaker output port <b>0</b> and microphone input port <b>1</b>).
+     * This HDI layer performs no capability enumeration or verification, so this call is an
+     * idempotent no-op.
+     *
+     * @return Returns <b>0</b> always.
+     * @since 7.1
+     * @version 1.0
+     */
+    InitAllPorts();
+
+    /**
+     * @brief Queries the supported encoding capabilities.
+     *
+     * The supported encoding formats are PCM, WAV, AAC, MP3, and OPUS.
+     *
+     * @param capability Indicates the encoding capability bitmap obtained. Bit <b>n</b>
+     * corresponds to the <b>n</b>-th value of {@link AudioFormat}.
+     *
+     * @return Returns <b>0</b> if the operation is successful; returns a negative value otherwise.
+     * @see GetDecodeCapability
+     * @since 7.1
+     * @version 1.0
+     */
+    GetEncodeCapability([out] unsigned int capability);
+
+    /**
+     * @brief Queries the supported decoding capabilities.
+     *
+     * The supported decoding formats are PCM, MP3, AAC, OPUS, SBC, FLAC, WAV, and ALAC.
+     *
+     * @param capability Indicates the decoding capability bitmap obtained. The semantics are
+     * the same as those of {@link GetEncodeCapability}.
+     *
+     * @return Returns <b>0</b> if the operation is successful; returns a negative value otherwise.
+     * @see GetEncodeCapability
+     * @since 7.1
+     * @version 1.0
+     */
+    GetDecodeCapability([out] unsigned int capability);
+
+    /**
+     * @brief Creates a render instance.
+     *
+     * The render path is selected by the stream type and the audio mode: a music class stream
+     * selects the MUSIC path; a prompt class stream selects the NOTIFY path (PCM / WAV / SBC
+     * only, any other format is rejected); <b>HDI_STREAM_VOICE_CALL</b> with mode
+     * <b>IN_CALL</b> selects the MODEM path and <b>HDI_STREAM_VOICE_COMMUNICATION</b> with
+     * mode <b>IN_COMMUNICATION</b> selects the VOIP path, a call type with a mismatched mode
+     * is rejected. MUSIC / MODEM / VOIP are mutually exclusive while NOTIFY plays
+     * concurrently with any of them; if the selected instance is already in use, <b>-4</b>
+     * is returned. The format support is guaranteed by the caller according to
+     * {@link GetDecodeCapability}; an unsupported format falls back to PCM (NOTIFY rejects
+     * it above). The creation does not call the HAL or start the data stream; the callback
+     * registration is a separate step, see <b>IAudioRender::RegCallback</b>.
+     *
+     * @param desc Indicates the device descriptor. An empty descriptor means the default output
+     * (PA).
+     * @param attrs Indicates the sampling attributes: type / sampleRate / channelCount /
+     * bitDepth are verified.
+     * @param render Indicates the render object created.
+     * @param renderId Indicates the render instance ID obtained (<b>0</b> MUSIC, <b>1</b>
+     * NOTIFY, <b>2</b> MODEM, <b>3</b> VOIP).
+     *
+     * @return Returns <b>0</b> if the render instance is created successfully; returns <b>-4</b>
+     * if the selected instance is busy; returns a negative value otherwise.
+     * @see DestroyRender
+     * @since 7.1
+     * @version 1.0
+     */
+    CreateRender([in] struct AudioDeviceDescriptor desc, [in] struct AudioSampleAttributes attrs,
+                 [out] IAudioRender render, [out] unsigned int renderId);
+
+    /**
+     * @brief Destroys a render instance.
+     *
+     * The HAL callback is unregistered and the instance context is cleared. This call does not
+     * stop the data stream; the caller must stop the stream and receive the stop reply first.
+     *
+     * @param renderId Indicates the render instance ID, obtained by {@link CreateRender}.
+     *
+     * @return Returns <b>0</b> if the render instance is destroyed; returns a negative
+     * value otherwise.
+     * @see CreateRender
+     * @since 7.1
+     * @version 1.0
+     */
+    DestroyRender([in] unsigned int renderId);
+
+    /**
+     * @brief Creates a capture instance.
+     *
+     * The capture path is selected by the source and the audio mode:
+     * <b>HDI_SOURCE_VOICE_RECOGNITION</b> selects the ASSIST path;
+     * <b>HDI_SOURCE_VOICE_CALL</b> with mode <b>IN_CALL</b> selects the MODEM path and
+     * <b>HDI_SOURCE_VOICE_COMMUNICATION</b> with mode <b>IN_COMMUNICATION</b> selects the
+     * VOIP path; a call type with a mismatched mode is rejected; every other source selects
+     * the COMMON path. The four capture instances are fully mutually exclusive; if any
+     * instance already exists, <b>-4</b> is returned. The format support is guaranteed by
+     * the caller according to {@link GetEncodeCapability}; an unsupported format falls
+     * back to PCM. The creation does not call the HAL or start the data stream; the callback
+     * registration is a separate step, see <b>IAudioCapture::RegCallback</b>.
+     *
+     * @param desc Indicates the device descriptor. An empty descriptor means the default input.
+     * @param attrs Indicates the sampling attributes: source / sampleRate / channelCount /
+     * bitDepth are verified.
+     * @param capture Indicates the capture object created.
+     * @param captureId Indicates the capture instance ID obtained (<b>0</b> COMMON, <b>1</b>
+     * ASSIST, <b>2</b> MODEM, <b>3</b> VOIP).
+     *
+     * @return Returns <b>0</b> if the capture instance is created successfully; returns <b>-4</b>
+     * if a capture instance already exists; returns a negative value otherwise.
+     * @see DestroyCapture
+     * @since 7.1
+     * @version 1.0
+     */
+    CreateCapture([in] struct AudioDeviceDescriptor desc, [in] struct AudioSampleAttributes attrs,
+                  [out] IAudioCapture capture, [out] unsigned int captureId);
+
+    /**
+     * @brief Destroys a capture instance.
+     *
+     * The HAL callback is unregistered and the instance context is cleared. This call does not
+     * stop the data stream.
+     *
+     * @param captureId Indicates the capture instance ID, obtained by {@link CreateCapture}.
+     *
+     * @return Returns <b>0</b> if the capture instance is destroyed; returns a negative
+     * value otherwise.
+     * @see CreateCapture
+     * @since 7.1
+     * @version 1.0
+     */
+    DestroyCapture([in] unsigned int captureId);
+
+    /**
+     * @brief Sets the microphone mute state.
+     *
+     * Only the mute flag in the adapter state is recorded.
+     *
+     * @param mute Specifies whether to mute the microphone. The value <b>true</b> means to mute
+     * the microphone, and <b>false</b> means the opposite.
+     *
+     * @return Returns <b>0</b> if the setting is successful; returns a negative value otherwise.
+     * @see GetMicMute
+     * @since 7.1
+     * @version 1.0
+     */
+    SetMicMute([in] boolean mute);
+
+    /**
+     * @brief Obtains the microphone mute state.
+     *
+     * @param mute Indicates the microphone mute state recorded by {@link SetMicMute}.
+     *
+     * @return Returns <b>0</b> if the state is obtained; returns a negative value otherwise.
+     * @see SetMicMute
+     * @since 7.1
+     * @version 1.0
+     */
+    GetMicMute([out] boolean mute);
+
+    /**
+     * @brief Sets the audio mode.
+     *
+     * Only the mode in the adapter state is recorded, which is used later by the call path
+     * routing: VOICE_CALL with IN_CALL selects the MODEM instance and VOICE_COMMUNICATION
+     * with IN_COMMUNICATION selects the VOIP instance of {@link CreateRender} /
+     * {@link CreateCapture}; a call type with a mismatched mode is rejected. A mode
+     * outside <b>[NORMAL, MAX)</b> is rejected.
+     *
+     * @param mode Indicates the audio mode. For details, see {@link AudioMode}.
+     *
+     * @return Returns <b>0</b> if the setting is successful; returns a negative value otherwise.
+     * @since 7.1
+     * @version 1.0
+     */
+    SetMode([in] enum AudioMode mode);
+
+    /**
+     * @brief Updates the audio route.
+     *
+     * Placeholder reserved for the later routing model: the parameter model, the scope and
+     * the underlying call are pending; no route is changed currently and the call
+     * succeeds as a no-op.
+     *
+     * @return Returns <b>0</b>.
+     * @since 7.1
+     * @version 1.0
+     */
+    UpdateAudioRoute();
+}
+/** @} */

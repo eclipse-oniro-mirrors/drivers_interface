@@ -1,0 +1,111 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @addtogroup HdiAudioLite
+ * @{
+ *
+ * @brief Provides unified APIs for the lite audio service to access audio drivers.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @file IAudioManager.idl
+ *
+ * @brief Declares the entry interface of the lite audio HDI.
+ *
+ * The audio service obtains the manager, enumerates the available adapters, and loads the
+ * <b>primary</b> adapter.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @brief Defines the package path of the lite audio HDI interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+package ohos.hdi.audio.v6_2.lite.v1_0;
+
+import ohos.hdi.audio.v6_2.lite.v1_0.AudioTypes;
+import ohos.hdi.audio.v6_2.lite.v1_0.IAudioAdapter;
+
+/**
+ * @brief Manages the audio adapters of the lite audio HDI.
+ *
+ * The audio service obtains the manager entry, enumerates the adapter list, and then loads the
+ * <b>primary</b> adapter through {@link LoadAdapter}.
+ *
+ * @see IAudioAdapter
+ * @since 7.1
+ * @version 1.0
+ */
+interface IAudioManager {
+    /**
+     * @brief Obtains the list of all available adapters.
+     *
+     * The caller allocates the buffer and passes the capacity; the output length is the actual
+     * adapter count. Only one adapter named <b>primary</b> is available. If the capacity is
+     * insufficient, <b>-1</b> is returned and the length is set to <b>1</b>.
+     *
+     * @param descs Indicates the adapter descriptor list obtained.
+     *
+     * @return Returns <b>0</b> if the list is obtained successfully; returns <b>-2</b> if the
+     * parameter is invalid; returns <b>-1</b> if the caller buffer is too small.
+     * @see LoadAdapter
+     * @since 7.1
+     * @version 1.0
+     */
+    GetAllAdapters([out] struct AudioAdapterDescriptor[] descs);
+
+    /**
+     * @brief Loads the driver of an audio adapter.
+     *
+     * The adapter name must be <b>primary</b>. The global adapter state is initialized during
+     * loading. If the adapter has been loaded, <b>-4</b> is returned.
+     *
+     * @param desc Indicates the descriptor of the audio adapter to load.
+     * @param adapter Indicates the audio adapter object obtained.
+     *
+     * @return Returns <b>0</b> if the driver is loaded successfully; returns <b>-4</b> if the
+     * adapter is already loaded; returns a negative value otherwise.
+     * @see GetAllAdapters
+     * @see UnloadAdapter
+     * @since 7.1
+     * @version 1.0
+     */
+    LoadAdapter([in] struct AudioAdapterDescriptor desc, [out] IAudioAdapter adapter);
+
+    /**
+     * @brief Unloads the driver of an audio adapter.
+     *
+     * The adapter name must be <b>primary</b>. All HAL callbacks are unregistered and the global
+     * state is cleared. The data streams must be stopped before the adapter is unloaded.
+     *
+     * @param adapterName Indicates the name of the audio adapter to unload.
+     *
+     * @return Returns <b>0</b> if the driver is unloaded successfully; returns a negative
+     * value otherwise.
+     * @see LoadAdapter
+     * @since 7.1
+     * @version 1.0
+     */
+    UnloadAdapter([in] String adapterName);
+}
+/** @} */

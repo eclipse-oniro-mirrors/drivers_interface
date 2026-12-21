@@ -1,0 +1,469 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @addtogroup HdiAudioLite
+ *
+ * @brief Provides unified APIs for the lite audio service to access audio drivers.
+ *
+ * The lite audio service obtains the audio manager, enumerates and loads the <b>primary</b> adapter,
+ * creates render/capture instances, and exchanges audio data with the driver through the
+ * pull-model render and push-model capture interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @file AudioTypes.idl
+ *
+ * @brief Defines common types, sampling attributes, and callback payload structures used by
+ * the lite audio HDI interfaces.
+ *
+ * These types are converted from audio_types.h of the audio HAL. Values of enums keep the same
+ * names as the HAL so that the wrapper layer can cast them directly. Error codes are returned as
+ * <b>int</b> by each interface method: <b>0</b> on success and a negative value on failure.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+/**
+ * @brief Defines the package path of the lite audio HDI interfaces.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+package ohos.hdi.audio.v6_2.lite.v1_0;
+
+/**
+ * @brief Enumerates the capture sources of the audio driver.
+ *
+ * Only <b>HDI_SOURCE_VOICE_RECOGNITION</b> uses the assist capture path; all the other sources
+ * (including the call types) use the common record path.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum AudioSource {
+    HDI_SOURCE_MIC = 0,               /**< Microphone */
+    HDI_SOURCE_VOICE_CALL = 1,       /**< Voice call (common record path) */
+    HDI_SOURCE_VOICE_COMMUNICATION = 2, /**< Voice communication (common record path) */
+    HDI_SOURCE_VOICE_RECOGNITION = 3, /**< Voice recognition (assist path) */
+    HDI_SOURCE_VOICE_MESSAGE = 4,    /**< Voice message */
+    HDI_SOURCE_CAMCORDER = 5,        /**< Camcorder */
+    HDI_SOURCE_UNPROCESSED = 6,      /**< Unprocessed audio */
+    HDI_SOURCE_MAX,                  /**< Maximum value, invalid source */
+};
+
+/**
+ * @brief Enumerates the render stream types of the audio driver.
+ *
+ * Only <b>HDI_STREAM_MUSIC</b> uses the music play path; all the other types (including the
+ * call types) use the notify path.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum HdiStreamType {
+    HDI_STREAM_NOTIFICATION = 0,     /**< Notification */
+    HDI_STREAM_MUSIC = 1,            /**< Music (music play path) */
+    HDI_STREAM_RING = 2,             /**< Ring */
+    HDI_STREAM_BOOT_RING = 3,        /**< Boot ring */
+    HDI_STREAM_VOICE_RING = 4,      /**< Voice ring */
+    HDI_STREAM_SYSTEM = 5,           /**< System sound */
+    HDI_STREAM_ALARM = 6,           /**< Alarm */
+    HDI_STREAM_VOICE_CALL = 7,      /**< Voice call */
+    HDI_STREAM_VOICE_COMMUNICATION = 8, /**< Voice communication */
+    HDI_STREAM_VOICE_ASSISTANT = 9,  /**< Voice assistant */
+    HDI_STREAM_SPEECH = 10,         /**< Speech */
+    HDI_STREAM_CAMCORDER = 11,       /**< Camcorder */
+    HDI_STREAM_VOICE_MESSAGE = 12,  /**< Voice message */
+    HDI_STREAM_DRAIN = 13,          /**< Drain */
+    HDI_STREAM_HUMAN = 14,          /**< Human voice */
+    HDI_STREAM_UNPROCESSED = 15,     /**< Unprocessed audio */
+    HDI_STREAM_DOLPHIN_ALERT = 16,   /**< Dolphin alert (notify path) */
+    HDI_STREAM_TYPE_MAX,            /**< Maximum value, invalid type */
+};
+
+/**
+ * @brief Enumerates the audio modes of the adapter.
+ *
+ * The mode set through <b>IAudioAdapter::SetMode</b> is recorded in the adapter state and
+ * used later to identify the call scenario.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum AudioMode {
+    HDI_AUDIO_MODE_NORMAL = 0,        /**< Normal mode */
+    HDI_AUDIO_MODE_RINGTONE = 1,     /**< Ringtone mode */
+    HDI_AUDIO_MODE_IN_CALL = 2,      /**< In-call mode */
+    HDI_AUDIO_MODE_IN_COMMUNICATION = 3, /**< In-communication mode */
+    HDI_AUDIO_MODE_MAX,              /**< Maximum value, invalid mode */
+};
+
+/**
+ * @brief Enumerates the direction of an audio port.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum AudioPortDirection {
+    PORT_OUT = 1, /**< Output port (speaker or bluetooth) */
+    PORT_IN = 2,  /**< Input port (microphone or bluetooth) */
+};
+
+/**
+ * @brief Defines the audio port.
+ *
+ * The ports are fixed: the speaker is port <b>0</b> and the microphone is port <b>1</b>.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioPort {
+    enum AudioPortDirection dir; /**< Port direction */
+    unsigned int portId;         /**< Port ID. The value <b>0</b> indicates the speaker,
+                                      and <b>1</b> indicates the microphone. */
+    String portName;             /**< Port name, <b>speaker</b> or <b>mic</b> */
+};
+
+/**
+ * @brief Defines the audio adapter descriptor.
+ *
+ * The adapter name is fixed to <b>primary</b>, and the adapter provides two fixed ports:
+ * <b>speaker</b> (output) and <b>mic</b> (input).
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioAdapterDescriptor {
+    String adapterName;       /**< Adapter name, fixed to <b>primary</b> */
+    struct AudioPort[] ports; /**< Port list, fixed to the speaker and microphone ports */
+};
+
+/**
+ * @brief Enumerates the pin of an audio device.
+ *
+ * The pin decides the PA/BT play mode and the record mode.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum AudioPortPin {
+    PIN_OUT_SPEAKER = 1,          /**< Built-in speaker, PA mode */
+    PIN_OUT_BLUETOOTH_SCO = 2,    /**< Bluetooth SCO output */
+    PIN_OUT_BLUETOOTH_A2DP = 3,  /**< Bluetooth A2DP output, BT mode */
+    PIN_IN_MIC = 4,               /**< Built-in microphone */
+    PIN_IN_BLUETOOTH_SCO_HEADSET = 5, /**< Bluetooth SCO input, BT record mode */
+};
+
+/**
+ * @brief Defines the audio device descriptor.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioDeviceDescriptor {
+    unsigned int portId;          /**< Port ID, from {@link AudioPort} */
+    enum AudioPortPin pins;       /**< Physical pin, which decides the PA/BT and record modes */
+    String desc;                  /**< Optional device description */
+};
+
+/**
+ * @brief Enumerates the audio formats.
+ *
+ * The value order is different from that of the HAL-local format definition. The HDI
+ * implementation maps it to the HAL format explicitly.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum AudioFormat {
+    AUDIO_FORMAT_TYPE_PCM = 0,    /**< PCM */
+    AUDIO_FORMAT_TYPE_MP3 = 1,    /**< MP3 */
+    AUDIO_FORMAT_TYPE_AAC = 2,    /**< AAC */
+    AUDIO_FORMAT_TYPE_OPUS = 3,   /**< OPUS */
+    AUDIO_FORMAT_TYPE_SBC = 4,    /**< SBC */
+    AUDIO_FORMAT_TYPE_MSBC = 5,   /**< MSBC */
+    AUDIO_FORMAT_TYPE_FLAC = 6,   /**< FLAC */
+    AUDIO_FORMAT_TYPE_WAV = 7,    /**< WAV */
+    AUDIO_FORMAT_TYPE_AMRWB = 8,  /**< AMR-WB */
+    AUDIO_FORMAT_TYPE_ALAC = 9,   /**< ALAC */
+};
+
+/**
+ * @brief Defines the audio sampling attributes.
+ *
+ * The stream type decides whether the render path is MUSIC or NOTIFY, and the source decides
+ * whether the capture path is COMMON or ASSIST.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioSampleAttributes {
+    enum HdiStreamType type;   /**< Render scenario: music or notify path */
+    enum AudioSource source;    /**< Capture scenario: common or assist path */
+    enum AudioFormat format;    /**< Encoding/decoding format */
+    unsigned int sampleRate;    /**< Sampling rate */
+    unsigned int channelCount;  /**< Number of channels */
+    unsigned int bitDepth;      /**< Bit depth: 8, 16, 24, or 32 bits */
+    unsigned int actualTime;    /**< Actual playback time passed to HAL at Start */
+    unsigned int extraSize;     /**< Extended data length passed to HAL at Start */
+    unsigned int[] extraData;   /**< Extended data passed to HAL at Start */
+};
+
+/**
+ * @brief Defines the audio timestamp, in seconds and nanoseconds.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioTimeStamp {
+    unsigned int tvSec;  /**< Seconds */
+    unsigned int tvNsec; /**< Nanoseconds */
+};
+
+/**
+ * @brief Enumerates the drain types of the render buffer.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum AudioDrainNotifyType {
+    AUDIO_DRAIN_NORMAL = 0, /**< Normal drain */
+    AUDIO_DRAIN_EARLY = 1,  /**< Early drain notification */
+};
+
+/**
+ * @brief Enumerates the callback command IDs reported by the driver.
+ *
+ * The value <b>0</b> is reserved as an invalid value, and the valid commands start from <b>1</b>.
+ * These commands are HDI-side definitions; the upper layer does not need to include any HAL header.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum AudioCallbackCmd {
+    HDI_CMD_INVALID = 0,                 /**< Invalid command */
+
+    /* Render (music path) */
+    HDI_CMD_MUSIC_DATA_REQUEST = 1,     /**< Music data requested */
+    HDI_CMD_MUSIC_START = 2,            /**< Music started */
+    HDI_CMD_MUSIC_STOP = 3,             /**< Music stopped */
+    HDI_CMD_MUSIC_BITMAP = 4,           /**< Music window bitmap */
+    HDI_CMD_MUSIC_PROGRESS = 5,         /**< Music play progress */
+    HDI_CMD_MUSIC_PLAY_DONE = 6,        /**< Music play done */
+    HDI_CMD_MUSIC_PLAY_ABNORMAL = 7,    /**< Music play abnormal */
+
+    /* Render (notify path) */
+    HDI_CMD_NOTIFY_DATA_REQUEST = 8,    /**< Notify data requested */
+    HDI_CMD_NOTIFY_START = 9,           /**< Notify started */
+    HDI_CMD_NOTIFY_STOP = 10,           /**< Notify stopped */
+    HDI_CMD_NOTIFY_PLAY_DONE = 11,      /**< Notify play done */
+    HDI_CMD_NOTIFY_BITMAP = 12,         /**< Notify window bitmap */
+
+    /* Capture (common record path) */
+    HDI_CMD_COMMON_RECORD_START = 13,   /**< Common record started */
+    HDI_CMD_COMMON_RECORD_STOP = 14,    /**< Common record stopped */
+    HDI_CMD_COMMON_RECORD_DATA = 15,    /**< Common record data */
+
+    /* Capture (assist path) */
+    HDI_CMD_ASSIST_START = 16,          /**< Assist started */
+    HDI_CMD_ASSIST_STOP = 17,           /**< Assist stopped */
+    HDI_CMD_ASSIST_DATA = 18,           /**< Assist data */
+
+    /* Render (modem call path) */
+    HDI_CMD_MODEM_START = 19,           /**< Modem call started */
+    HDI_CMD_MODEM_STOP = 20,            /**< Modem call stopped */
+
+    /* Voip: START / STOP are handled by the render side, DATA by the capture side */
+    HDI_CMD_VOIP_START = 21,            /**< Voip call started */
+    HDI_CMD_VOIP_STOP = 22,             /**< Voip call stopped */
+    HDI_CMD_VOIP_DATA = 23,             /**< Voip capture data */
+};
+
+/**
+ * @brief Defines the payload of the start reply, cast from the callback payload.
+ *
+ * For a command without parameters, the callback payload is empty.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioHdiStartReply {
+    unsigned short result; /**< <b>0</b> means success */
+};
+
+/**
+ * @brief Defines the payload of the play-done reply.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioHdiPlayDoneReply {
+    unsigned short playDone; /**< Play done flag */
+};
+
+/**
+ * @brief Defines the payload of the stop reply.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioHdiStopReply {
+    unsigned short length;   /**< <b>0</b> means success */
+    unsigned int position;   /**< Played position in bytes */
+};
+
+/**
+ * @brief Defines the payload of the window bitmap reply.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioHdiBitmapReply {
+    unsigned int bitmap; /**< Received-packet bitmap of the current window */
+};
+
+/**
+ * @brief Defines the payload of the common record start reply.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioHdiCommonRecordStartReply {
+    unsigned char result; /**< <b>0</b> means success, and <b>1</b> means failure */
+};
+
+/**
+ * @brief Defines the payload of the assist stop reply.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioHdiAssistStopReply {
+    unsigned short result; /**< <b>0</b> means success */
+};
+
+/**
+ * @brief Defines the payload of the modem call reply.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioHdiModemReplyInfo {
+    unsigned int result; /**< <b>0</b> means success */
+};
+
+/**
+ * @brief Defines the payload of the voip call reply.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct AudioHdiVoipReplyInfo {
+    unsigned int result; /**< <b>0</b> means success */
+};
+
+/**
+ * @brief Enumerates the return codes of the lite audio HDI.
+ *
+ * Ported from the chip side hand written contract so the generated
+ * header carries the same error code face.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum AudioHdiRetCode {
+    HDI_SUCCESS = 0,           /**< Operation succeeded */
+    HDI_FAILURE = -1,          /**< Generic failure */
+    HDI_ERR_INVALID_PARAM = -2, /**< Null pointer / out of range / illegal state */
+    HDI_ERR_NOT_SUPPORTED = -3, /**< Capability not implemented */
+    HDI_ERR_BUSY = -4,         /**< Instance occupied or already registered */
+    HDI_ERR_NO_DATA = -5,      /**< No data available */
+    HDI_ERR_TIMEOUT = -6,      /**< Asynchronous reply timeout */
+};
+
+/**
+ * @brief Enumerates the render instances (indexes of the adapter render
+ *        instance table).
+ *
+ * MUSIC and NOTIFY carry the media playback paths; MODEM carries the modem
+ * call downlink (started and stopped together with the call, the volume is
+ * applied through the modem call volume) and VOIP carries the voip call
+ * downlink. The routing rules: a music class stream selects MUSIC; a prompt
+ * class stream selects NOTIFY (PCM / WAV / SBC only);
+ * VOICE_CALL with mode IN_CALL selects MODEM and VOICE_COMMUNICATION with
+ * mode IN_COMMUNICATION selects VOIP, a call type with a mismatched mode
+ * is rejected. MUSIC / MODEM / VOIP are mutually exclusive while NOTIFY
+ * plays concurrently with any of them.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum RenderInstanceId {
+    RENDER_ID_MUSIC = 0,   /**< Music path */
+    RENDER_ID_NOTIFY = 1,  /**< Prompt tone path */
+    RENDER_ID_MODEM = 2,   /**< Modem call downlink path */
+    RENDER_ID_VOIP = 3,    /**< Voip call downlink path */
+    RENDER_ID_MAX = 4,     /**< Instance table size */
+};
+
+/**
+ * @brief Enumerates the capture instances (indexes of the adapter capture
+ *        instance table).
+ *
+ * COMMON and ASSIST carry the record paths; MODEM carries the modem call
+ * side (the mute is applied through the modem call mute, no data callback)
+ * and VOIP carries the voip call uplink (the upper callback is saved so the
+ * render side wrapper can forward the DATA events). The routing rules:
+ * VOICE_RECOGNITION selects ASSIST; VOICE_CALL with mode IN_CALL selects
+ * MODEM and VOICE_COMMUNICATION with mode IN_COMMUNICATION selects VOIP;
+ * every other source selects COMMON. The four capture instances are
+ * mutually exclusive.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CaptureInstanceId {
+    CAPTURE_ID_COMMON = 0, /**< Common record path */
+    CAPTURE_ID_ASSIST = 1,  /**< Voice assistant record path */
+    CAPTURE_ID_MODEM = 2,   /**< Modem call path (mute only) */
+    CAPTURE_ID_VOIP = 3,    /**< Voip call path (uplink DATA callback) */
+    CAPTURE_ID_MAX = 4,     /**< Instance table size */
+};
+
+/**
+ * @brief Defines the buffer limits and the numeric bounds of the lite
+ *        audio HDI, ported from the chip side hand written contract.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum AudioHdiLimit {
+    AUDIO_HDI_PACKET_MAX_SIZE = 2940,   /**< Max size of one HAL packet */
+    AUDIO_HDI_PACKETS_PER_WINDOW = 32,  /**< Packets per window bitmap */
+    AUDIO_HDI_PACKET_HEADER_MAX = 16,   /**< Max packet header length */
+    AUDIO_HDI_PACKET_BUF_SIZE = 2956,   /**< Per render temp buffer: header + one full packet */
+    AUDIO_HDI_MUSIC_BUFFER_SIZE = 20480, /**< MUSIC path buffer size */
+    AUDIO_HDI_NOTIFY_BUFFER_SIZE = 5120, /**< NOTIFY path buffer size */
+    AUDIO_HDI_CALL_PACKET_SIZE = 20480,  /**< MODEM / VOIP packet size */
+    AUDIO_HDI_CALL_BUFFER_SIZE = 20480,  /**< MODEM / VOIP buffer size */
+    AUDIO_HDI_VOLUME_MAX = 15,          /**< HAL volume level upper bound */
+    AUDIO_HDI_MAX_PORT_NUM = 4,         /**< Port array bound of one adapter */
+};
+/** @} */

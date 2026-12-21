@@ -18,64 +18,72 @@ config("camera_metadata_config") {
   include_dirs = [ "./include" ]
 }
 
-ohos_shared_library("metadata") {
-  branch_protector_ret = "pac_ret"
-  branch_protector_frt = "bti"
-
-  install_enable = true
-  cflags = [
-    "-fPIC",
-    "-Wall",
-  ]
-  cflags_cc = cflags
-
-  if (drivers_interface_camera_feature_coverage) {
-    cflags += [ "--coverage" ]
-    ldflags += [ "--coverage" ]
+if (defined(ohos_lite)) {
+  # Lite product: the metadata C++ library needs the standard IPC
+  # (parcel.h / Parcelable) which small products do not provide; the
+  # inner_kits entry must still resolve, so it is an empty group here.
+  group("metadata") {
   }
-  if (defined(ohos_lite)) {
-    sources = [
-      "src/camera_metadata_info.cpp",
-      "src/camera_metadata_operator.cpp",
-    ]
-    external_deps = [
-      "hilog_lite:hilog_shared",
-      "hdf_core:libhdf_utils",
-    ]
-  } else {
-    sources = [
-      "src/camera_metadata_info.cpp",
-      "src/camera_metadata_operator.cpp",
-      "src/metadata_utils.cpp",
-    ]
+} else {
+  ohos_shared_library("metadata") {
+    branch_protector_ret = "pac_ret"
+    branch_protector_frt = "bti"
 
-    if (drivers_interface_camera_feature_vendor_tag == true) {
-      defines = []
-      defines += [ "CAMERA_VENDOR_TAG" ]
+    install_enable = true
+    cflags = [
+      "-fPIC",
+      "-Wall",
+    ]
+    cflags_cc = cflags
+
+    if (drivers_interface_camera_feature_coverage) {
+      cflags += [ "--coverage" ]
+      ldflags += [ "--coverage" ]
+    }
+    if (defined(ohos_lite)) {
+      sources = [
+        "src/camera_metadata_info.cpp",
+        "src/camera_metadata_operator.cpp",
+      ]
+      external_deps = [
+        "hdf_core:libhdf_utils",
+        "hilog_lite:hilog_shared",
+      ]
+    } else {
+      sources = [
+        "src/camera_metadata_info.cpp",
+        "src/camera_metadata_operator.cpp",
+        "src/metadata_utils.cpp",
+      ]
+
+      if (drivers_interface_camera_feature_vendor_tag == true) {
+        defines = []
+        defines += [ "CAMERA_VENDOR_TAG" ]
+      }
+
+      deps = [
+        "../v1_0:libcamera_proxy_1.0",
+        "./v1_0:libcamera_vendor_tag_proxy_1.0",
+      ]
+      external_deps = [
+        "bounds_checking_function:libsec_shared",
+        "c_utils:utils",
+        "hdf_core:libhdf_utils",
+        "hilog:libhilog",
+        "ipc:ipc_single",
+      ]
     }
 
-    deps = [
-      "./v1_0:libcamera_vendor_tag_proxy_1.0",
-      "../v1_0:libcamera_proxy_1.0"
+    install_images = [ system_base_dir ]
+    innerapi_tags = [
+      "chipsetsdk",
+      "platformsdk_indirect",
     ]
-    external_deps = [
-      "c_utils:utils",
-      "hilog:libhilog",
-      "ipc:ipc_single",
-      "hdf_core:libhdf_utils",
-      "bounds_checking_function:libsec_shared"
-    ]
-  }
-
-  install_images = [ system_base_dir ]
-  innerapi_tags = [
-    "chipsetsdk",
-    "platformsdk_indirect",
-  ]
-  public_configs = [ ":camera_metadata_config" ]
-  part_name = "drivers_interface_camera"
-  subsystem_name = "hdf"
-  if (!use_clang_coverage) {
-    version_script = "libmetadata.map"
+    public_configs = [ ":camera_metadata_config" ]
+    part_name = "drivers_interface_camera"
+    subsystem_name = "hdf"
+    if (!use_clang_coverage) {
+      version_script = "libmetadata.map"
+    }
   }
 }

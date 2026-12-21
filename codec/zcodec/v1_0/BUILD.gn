@@ -1,23 +1,38 @@
 import("//build/config/components/hdi/hdi.gni")
 
-hdi("zcodec") {
+if (defined(ohos_lite)) {
+  # Lite (mini/small) system: not generated (standard-system only).
+  # The empty group keeps the sub_component name resolvable.
+  group("zcodec_idl_target") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("libzcodec_proxy_1.0") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("libzcodec_stub_1.0") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("zcodec_idl_headers") {
+  }
+} else {
+  hdi("zcodec") {
     module_name = "codec_service"
     sources = [
-        "HdiZCallback.idl",
-        "HdiZComponent.idl",
-        "HdiZFactory.idl",
-        "HdiZTypes.idl",
+      "HdiZCallback.idl",
+      "HdiZComponent.idl",
+      "HdiZFactory.idl",
+      "HdiZTypes.idl",
     ]
-    deps = [
-      "../../parcelable:video_parcel_headers",
-    ]
+    deps = [ "../../parcelable:video_parcel_headers" ]
     no_other_header_files = true
     branch_protector_ret = "pac_ret"
     language = "cpp"
     sequenceable_ext_deps = [ "bounds_checking_function:libsec_shared" ]
-    innerapi_tags = [
-      "chipsetsdk"
-    ]
+    innerapi_tags = [ "chipsetsdk" ]
     subsystem_name = "hdf"
     part_name = "drivers_interface_codec"
+  }
 }

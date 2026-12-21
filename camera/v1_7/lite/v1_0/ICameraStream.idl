@@ -1,0 +1,270 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file ICameraStream.idl
+ *
+ * @brief Declares the stream interface of the lite camera HDI.
+ *
+ * The camera service uses this interface to create/release/start/stop streams, trigger a
+ * capture, query the supported stream profiles, and configure the stream-level settings.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+package ohos.hdi.camera.v1_7.lite.v1_0;
+
+import ohos.hdi.camera.v1_7.lite.v1_0.CameraTypes;
+import ohos.hdi.camera.v1_7.lite.v1_0.ICameraStreamCallback;
+
+/**
+ * @brief Provides the stream capabilities of the lite camera HDI, including the stream
+ * lifecycle, the capture trigger, the stream profile query, and the stream-level settings.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+interface ICameraStream {
+    /**
+     * @brief Registers the stream callback.
+     *
+     * The registration granularity is the camera ID: all stream events of one device are
+     * reported through the same callback.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param callbackObj Indicates the stream callback to register. For details,
+     * see {@link ICameraStreamCallback}.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the callback is invalid.
+     * @see UnRegisterStreamCallback
+     * @since 7.1
+     * @version 1.0
+     */
+    RegisterStreamCallback([in] unsigned int cameraId, [in] ICameraStreamCallback callbackObj);
+
+    /**
+     * @brief Unregisters the stream callback.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the callback is not registered.
+     * @see RegisterStreamCallback
+     * @since 7.1
+     * @version 1.0
+     */
+    UnRegisterStreamCallback([in] unsigned int cameraId);
+
+    /**
+     * @brief Creates streams in batch. (Asynchronous)
+     *
+     * Entry validation errors are returned synchronously; execution failures are reported
+     * through the {@link CAMERA_STREAM_CB_ERROR} event. The stream information is copied
+     * synchronously at the entry, so the caller can release the resources once this call
+     * returns.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamInfos Indicates the stream information list, including the stream ID,
+     * profile, and surface ID.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the request is submitted; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the list is invalid, the count is zero, or a
+     * surface ID is invalid; returns {@link CAMERA_RET_NO_MEMORY} if the resources are
+     * insufficient.
+     * @see ReleaseStreams
+     * @since 7.1
+     * @version 1.0
+     */
+    CreateStreams([in] unsigned int cameraId, [in] struct CameraStreamInfo[] streamInfos);
+
+    /**
+     * @brief Releases streams in batch. (Asynchronous)
+     *
+     * Entry validation errors are returned synchronously; execution failures are reported
+     * through the {@link CAMERA_STREAM_CB_ERROR} event.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamIds Indicates the list of stream IDs to release.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the request is submitted; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the list is invalid or the count is zero.
+     * @see CreateStreams
+     * @since 7.1
+     * @version 1.0
+     */
+    ReleaseStreams([in] unsigned int cameraId, [in] int[] streamIds);
+
+    /**
+     * @brief Starts continuous streams (preview and record). (Asynchronous)
+     *
+     * Entry validation errors are returned synchronously; execution failures are reported
+     * through the {@link CAMERA_STREAM_CB_ERROR} event.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamIds Indicates the list of stream IDs to start.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the request is submitted; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the list is invalid or the count is zero; returns
+     * {@link CAMERA_RET_CLOSED} if the device is closed.
+     * @see StopStreams
+     * @since 7.1
+     * @version 1.0
+     */
+    StartStreams([in] unsigned int cameraId, [in] int[] streamIds);
+
+    /**
+     * @brief Stops continuous streams. (Asynchronous)
+     *
+     * Entry validation errors are returned synchronously; execution failures are reported
+     * through the {@link CAMERA_STREAM_CB_ERROR} event.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamIds Indicates the list of stream IDs to stop.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the request is submitted; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the list is invalid or the count is zero.
+     * @see StartStreams
+     * @since 7.1
+     * @version 1.0
+     */
+    StopStreams([in] unsigned int cameraId, [in] int[] streamIds);
+
+    /**
+     * @brief Triggers one photo capture. (Asynchronous)
+     *
+     * The success is notified through the {@link CAMERA_STREAM_CB_FRAME_SHUTTER} and
+     * {@link CAMERA_STREAM_CB_CAPTURE_READY} events, and the failure is reported through the
+     * {@link CAMERA_STREAM_CB_ERROR} event.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamId Indicates the ID of the capture stream.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the request is submitted; returns
+     * {@link CAMERA_RET_BUSY} if a capture is in progress; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the stream does not exist.
+     * @since 7.1
+     * @version 1.0
+     */
+    Capture([in] unsigned int cameraId, [in] int streamId);
+
+    /**
+     * @brief Obtains the number of the supported stream configuration profiles.
+     *
+     * Use this method together with {@link GetStreamProfiles}: query the count first and
+     * then allocate the buffer.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamType Indicates the stream type. For details, see {@link CameraStreamType}.
+     * @param count Indicates the number of profiles obtained.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} otherwise.
+     * @see GetStreamProfiles
+     * @since 7.1
+     * @version 1.0
+     */
+    GetStreamProfileCount([in] unsigned int cameraId, [in] enum CameraStreamType streamType,
+                          [out] unsigned int count);
+
+    /**
+     * @brief Obtains the supported stream configuration profile list.
+     *
+     * The caller obtains the capacity through {@link GetStreamProfileCount} first and
+     * allocates the buffer.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamType Indicates the stream type. For details, see {@link CameraStreamType}.
+     * @param profiles Indicates the profile list obtained.
+     * @param count Indicates the actual number of profiles obtained.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the list is invalid or the capacity is zero.
+     * @see GetStreamProfileCount
+     * @since 7.1
+     * @version 1.0
+     */
+    GetStreamProfiles([in] unsigned int cameraId, [in] enum CameraStreamType streamType,
+                      [out] struct CameraStreamProfile[] profiles, [out] unsigned int count);
+
+    /**
+     * @brief Configures a stream before starting. (Called after {@link CreateStreams} and
+     * before {@link StartStreams})
+     *
+     * One type with one value is configured per call, and the value is copied synchronously
+     * at the entry. The HAL validates the value length against the structure size of the
+     * type at the entry.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamId Indicates the ID of the stream.
+     * @param type Indicates the stream-level setting type. For details,
+     * see {@link CameraStreamSettingType}.
+     * @param value Indicates the setting value, the structure instance of the type.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the type is unsupported, the length mismatches,
+     * or the value is invalid.
+     * @see UpdateStreamSetting
+     * @since 7.1
+     * @version 1.0
+     */
+    SetupStreamSetting([in] unsigned int cameraId, [in] int streamId,
+                       [in] enum CameraStreamSettingType type, [in] unsigned char[] value);
+
+    /**
+     * @brief Updates a stream-level runtime setting. (Called after the stream is started,
+     * effective immediately)
+     *
+     * The value is copied synchronously at the entry. The HAL validates the value length
+     * against the structure size of the type at the entry.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamId Indicates the ID of the stream.
+     * @param type Indicates the stream-level setting type. For details,
+     * see {@link CameraStreamSettingType}.
+     * @param value Indicates the setting value, the structure instance of the type.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the request is submitted; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the type is unsupported, the length mismatches,
+     * or the value is invalid.
+     * @see SetupStreamSetting
+     * @since 7.1
+     * @version 1.0
+     */
+    UpdateStreamSetting([in] unsigned int cameraId, [in] int streamId,
+                        [in] enum CameraStreamSettingType type, [in] unsigned char[] value);
+
+    /**
+     * @brief Obtains the current effective value of a stream-level setting. (Synchronous,
+     * queued into the HAL task queue and executed serially)
+     *
+     * The HAL validates the value length against the structure size of the type at the entry.
+     *
+     * @param cameraId Indicates the ID of the camera device.
+     * @param streamId Indicates the ID of the stream.
+     * @param type Indicates the stream-level setting type. For details,
+     * see {@link CameraStreamSettingType}.
+     * @param value Indicates the current value obtained, the structure instance of the type.
+     *
+     * @return Returns {@link CAMERA_RET_OK} if the operation is successful; returns
+     * {@link CAMERA_RET_INVALID_ARG} if the type is unsupported, the length mismatches,
+     * or the value is invalid.
+     * @since 7.1
+     * @version 1.0
+     */
+    GetStreamActiveSetting([in] unsigned int cameraId, [in] int streamId,
+                           [in] enum CameraStreamSettingType type, [out] unsigned char[] value);
+}

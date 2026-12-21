@@ -4,25 +4,30 @@ if (defined(ohos_lite)) {
     deps = []
     public_configs = []
   }
+
+  # Lite (mini/small) system: the lite HDI headers are generated from
+  # v4_1/lite; this empty group keeps the sub_component name resolvable.
+  group("codec_idl_target") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("codec_idl_headers") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("libcodec_stub_4.1") {
+  }
 } else {
   hdi("codec") {
     module_name = "codec_service"
- 
-    sources = [
-      "ICodecComponentManager.idl",
-    ]
- 
-    deps = [
-      "../parcelable:video_parcel_headers",
-    ]
- 
-    proxy_deps = [
-      "../v4_0:libcodec_proxy_4.0",
-    ]
- 
-    stub_deps = [
-      "../v4_0:libcodec_stub_4.0",
-    ]
+
+    sources = [ "ICodecComponentManager.idl" ]
+
+    deps = [ "../parcelable:video_parcel_headers" ]
+
+    proxy_deps = [ "../v4_0:libcodec_proxy_4.0" ]
+
+    stub_deps = [ "../v4_0:libcodec_stub_4.0" ]
 
     sequenceable_ext_deps = [ "bounds_checking_function:libsec_shared" ]
     no_other_header_files = true

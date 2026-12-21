@@ -17,6 +17,18 @@ if (defined(ohos_lite)) {
     deps = []
     public_configs = []
   }
+
+  # Lite (mini/small) system: not generated (standard-system only).
+  group("image_idl_target") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("image_idl_headers") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("libimage_stub_2.1") {
+  }
 } else {
   hdi("image") {
     module_name = "codec_service"
