@@ -28,33 +28,31 @@ if (defined(ohos_lite)) {
   group("libbuffer_producer_sequenceable_1.0") {
   }
 } else {
-ohos_shared_library("libbuffer_producer_sequenceable_1.0") {
-  sources = [ "buffer_producer_sequenceable.cpp" ]
+  ohos_shared_library("libbuffer_producer_sequenceable_1.0") {
+    sources = [ "buffer_producer_sequenceable.cpp" ]
 
-  public_configs = [ ":camera_sequenceable_config" ]
+    public_configs = [ ":camera_sequenceable_config" ]
 
-  external_deps = [
-    "c_utils:utils",
-    "graphic_surface:buffer_handle",
-    "graphic_surface:surface",
-    "hdf_core:libpub_utils",
-    "hilog:libhilog",
-    "ipc:ipc_single",
-  ]
-  branch_protector_ret = "pac_ret"
+    external_deps = [
+      "c_utils:utils",
+      "graphic_surface:buffer_handle",
+      "graphic_surface:surface",
+      "hdf_core:libpub_utils",
+      "hilog:libhilog",
+      "ipc:ipc_single",
+    ]
+    branch_protector_ret = "pac_ret"
 
-  if (drivers_interface_camera_feature_coverage) {
-    cflags_cc += [ "--coverage" ]
-    ldflags += [ "--coverage" ]
+    if (drivers_interface_camera_feature_coverage) {
+      cflags_cc += [ "--coverage" ]
+      ldflags += [ "--coverage" ]
+    }
+    install_images = [ system_base_dir ]
+    innerapi_tags = [ "chipsetsdk" ]
+    subsystem_name = "hdf"
+    part_name = "drivers_interface_camera"
+    if (!use_clang_coverage) {
+      version_script = "libbuffer_producer_sequenceable_1.0.map"
+    }
   }
-  install_images = [ system_base_dir ]
-  innerapi_tags = [
-    "chipsetsdk"
-  ]
-  subsystem_name = "hdf"
-  part_name = "drivers_interface_camera"
-  if (!use_clang_coverage) {
-    version_script = "libbuffer_producer_sequenceable_1.0.map"
-  }
-}
 }

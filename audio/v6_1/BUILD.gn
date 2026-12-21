@@ -36,12 +36,12 @@ if (defined(ohos_lite)) {
 
     sources = [
       "AudioTypes.idl",
+      "IAudioAdapter.idl",
+      "IAudioCallback.idl",
       "IAudioCapture.idl",
       "IAudioCaptureCallback.idl",
-      "IAudioAdapter.idl",
       "IAudioManager.idl",
       "IAudioRender.idl",
-      "IAudioCallback.idl",
     ]
 
     sequenceable_ext_deps = [ "bounds_checking_function:libsec_shared" ]
@@ -55,9 +55,7 @@ if (defined(ohos_lite)) {
     generate_with_version = true
     language = "c"
     subsystem_name = "hdf"
-    innerapi_tags = [
-      "chipsetsdk",
-    ]
+    innerapi_tags = [ "chipsetsdk" ]
     part_name = "drivers_interface_audio"
     if (!use_clang_coverage) {
       client_version_script = "audio_proxy_6.1.map"

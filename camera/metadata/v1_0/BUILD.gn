@@ -33,7 +33,7 @@ if (defined(ohos_lite)) {
 
     sources = [
       "ICameraVendorTag.idl",
-      "VendorTagType.idl"
+      "VendorTagType.idl",
     ]
 
     no_other_header_files = true

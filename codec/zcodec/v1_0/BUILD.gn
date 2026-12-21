@@ -18,25 +18,21 @@ if (defined(ohos_lite)) {
   group("zcodec_idl_headers") {
   }
 } else {
-hdi("zcodec") {
+  hdi("zcodec") {
     module_name = "codec_service"
     sources = [
-        "HdiZCallback.idl",
-        "HdiZComponent.idl",
-        "HdiZFactory.idl",
-        "HdiZTypes.idl",
+      "HdiZCallback.idl",
+      "HdiZComponent.idl",
+      "HdiZFactory.idl",
+      "HdiZTypes.idl",
     ]
-    deps = [
-      "../../parcelable:video_parcel_headers",
-    ]
+    deps = [ "../../parcelable:video_parcel_headers" ]
     no_other_header_files = true
     branch_protector_ret = "pac_ret"
     language = "cpp"
     sequenceable_ext_deps = [ "bounds_checking_function:libsec_shared" ]
-    innerapi_tags = [
-      "chipsetsdk"
-    ]
+    innerapi_tags = [ "chipsetsdk" ]
     subsystem_name = "hdf"
     part_name = "drivers_interface_codec"
-}
+  }
 }

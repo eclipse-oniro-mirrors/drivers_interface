@@ -20,22 +20,14 @@ if (defined(ohos_lite)) {
 } else {
   hdi("codec") {
     module_name = "codec_service"
- 
-    sources = [
-      "ICodecComponentManager.idl",
-    ]
- 
-    deps = [
-      "../parcelable:video_parcel_headers",
-    ]
- 
-    proxy_deps = [
-      "../v4_0:libcodec_proxy_4.0",
-    ]
- 
-    stub_deps = [
-      "../v4_0:libcodec_stub_4.0",
-    ]
+
+    sources = [ "ICodecComponentManager.idl" ]
+
+    deps = [ "../parcelable:video_parcel_headers" ]
+
+    proxy_deps = [ "../v4_0:libcodec_proxy_4.0" ]
+
+    stub_deps = [ "../v4_0:libcodec_stub_4.0" ]
 
     sequenceable_ext_deps = [ "bounds_checking_function:libsec_shared" ]
     no_other_header_files = true
