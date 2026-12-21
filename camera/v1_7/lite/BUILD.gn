@@ -46,7 +46,7 @@ if (is_lite_system) {
   group("camera_lite") {
   }
   # Standard (L2) build: the hdi_small code generation does not run, and an
- 	# empty group keeps the inner_kits name (bundle.json) resolvable.
- 	group("camera_lite_idl_headers") {
- 	}
+  # empty group keeps the inner_kits name (bundle.json) resolvable.
+  group("camera_lite_idl_headers") {
+  }
 }
