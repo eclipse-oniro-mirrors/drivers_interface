@@ -13,37 +13,23 @@
 
 import("//drivers/hdf_core/adapter/uhdf/hdi_small.gni")
 
-# Default-off: generate the L1 NNRT V2.1 IDL headers/proxy only in joint builds.
-declare_args() {
-  nnrt_idl_lite_enable = false
+# L1-only NNRT V2.1 HDI. hdi_small generates the passthrough proxy target
+# (libnnrt_gen_proxy_2.1) plus its IDL headers; it does not generate binder or
+# devhost stubs, nor the v1.0/v2.0 interfaces.
+hdi_small("nnrt_gen") {
+  sources = [
+    "//drivers/interface/nnrt/v2_1/INnrtDevice.idl",
+    "//drivers/interface/nnrt/v2_1/IPreparedModel.idl",
+    "//drivers/interface/nnrt/v2_1/ModelTypes.idl",
+    "//drivers/interface/nnrt/v2_1/NnrtTypes.idl",
+    "//drivers/interface/nnrt/v2_1/NodeAttrTypes.idl",
+  ]
+  language = "cpp"
+  subsystem_name = "hdf"
+  part_name = "drivers_interface_nnrt_lite"
 }
 
-if (nnrt_idl_lite_enable) {
-  # L1-only NNRT V2.1 HDI. hdi_small generates the passthrough proxy target
-  # (libnnrt_gen_proxy_2.1) plus its IDL headers; it does not generate binder or
-  # devhost stubs, nor the v1.0/v2.0 interfaces.
-  hdi_small("nnrt_gen") {
-    sources = [
-      "//drivers/interface/nnrt/v2_1/INnrtDevice.idl",
-      "//drivers/interface/nnrt/v2_1/IPreparedModel.idl",
-      "//drivers/interface/nnrt/v2_1/ModelTypes.idl",
-      "//drivers/interface/nnrt/v2_1/NnrtTypes.idl",
-      "//drivers/interface/nnrt/v2_1/NodeAttrTypes.idl",
-    ]
-    language = "cpp"
-    subsystem_name = "hdf"
-    part_name = "drivers_interface_nnrt_lite"
-  }
-
-  # Single artifact consumed by both NNRT and the vendor provider.
-  group("nnrt_idl_headers") {
-    public_deps = [ ":nnrt_gen_idl_headers" ]
-  }
-} else {
-  group("nnrt_idl_headers") {
-  }
-  group("nnrt_gen_idl_target") {
-  }
-  group("libnnrt_gen_proxy_2.1") {
-  }
+# Single artifact consumed by both NNRT and the vendor provider.
+group("nnrt_idl_headers") {
+  public_deps = [ ":nnrt_gen_idl_headers" ]
 }
