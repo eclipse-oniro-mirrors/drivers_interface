@@ -21,6 +21,13 @@ hdi("bluetooth_hci") {
     "IHciInterface.idl",
   ]
   sequenceable_ext_deps = [ "bounds_checking_function:libsec_shared" ]
+  branch_protector_ret = "pac_ret"
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+  }
 
   language = "cpp"
   subsystem_name = "hdf"
