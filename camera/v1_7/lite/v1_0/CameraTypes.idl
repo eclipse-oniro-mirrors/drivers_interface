@@ -1,0 +1,463 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file CameraTypes.idl
+ *
+ * @brief Defines the common types of the lite camera HDI, including the return codes,
+ * device information, stream profiles, ability and setting types, and event structures.
+ *
+ * These types are converted from camera_types.h, camera_device.h, and camera_stream.h of the
+ * camera HAL. The value names keep the same names as the HAL so that the wrapper layer can cast
+ * them directly. Fixed-size arrays in the HAL public API are expressed as variable-length arrays
+ * here, and the wrapper layer performs the conversion.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+
+package ohos.hdi.camera.v1_7.lite.v1_0;
+
+/**
+ * @brief Enumerates the return codes of the lite camera HDI.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraRetCode {
+    CAMERA_RET_OK = 0,          /**< Operation succeeded */
+    CAMERA_RET_INVALID_ARG = -1, /**< Invalid argument, for example a NULL pointer, an
+                                      unsupported type, or a size mismatch */
+    CAMERA_RET_BUSY = -2,       /**< Device or resource busy */
+    CAMERA_RET_NO_MEMORY = -3,  /**< Insufficient memory */
+    CAMERA_RET_CLOSED = -4,     /**< Device closed */
+};
+
+/**
+ * @brief Enumerates the camera device statuses reported by the status callback.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraStatus {
+    CAMERA_STATUS_UNKNOW = 0,     /**< Unknown status */
+    CAMERA_STATUS_AVAILABLE = 1, /**< Device available (plugged in or ready) */
+    CAMERA_STATUS_UNAVAILABLE = 2, /**< Device unavailable (removed or faulty) */
+};
+
+/**
+ * @brief Enumerates the camera connection types.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraConnection {
+    CAMERA_CONNECTION_BUILTIN = 0, /**< Built-in camera */
+    CAMERA_CONNECTION_USB = 1,     /**< USB camera */
+    CAMERA_CONNECTION_REMOTE = 2,  /**< Remote (distributed) camera */
+};
+
+/**
+ * @brief Enumerates the camera positions.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraPosition {
+    CAMERA_POSITION_BACK = 0,  /**< Rear camera */
+    CAMERA_POSITION_FRONT = 1, /**< Front camera */
+    CAMERA_POSITION_OTHER = 2, /**< Other position */
+};
+
+/**
+ * @brief Enumerates the camera types.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraType {
+    CAMERA_TYPE_UNSPECIFIED = 0, /**< Unspecified type */
+    CAMERA_TYPE_WIDE_ANGLE = 1, /**< Wide-angle camera */
+    CAMERA_TYPE_ULTRA_WIDE = 2, /**< Ultra-wide camera */
+    CAMERA_TYPE_TELEPHOTO = 3,  /**< Telephoto camera */
+};
+
+/**
+ * @brief Enumerates the error types reported through the device error event.
+ *
+ * When a device-level error event is reported, the event data is a value of this type.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraErrorType {
+    CAMERA_ERROR_UNKNOWN = 0,   /**< Unknown error */
+    CAMERA_ERROR_DEVICE = 1,   /**< Device error */
+    CAMERA_ERROR_ESHUTDOWN = 2, /**< Device shut down */
+    CAMERA_ERROR_REQ_TIMEOUT = 3, /**< Request timed out */
+};
+
+/**
+ * @brief Enumerates the stream types of the lite camera.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraStreamType {
+    CAMERA_STREAM_PREVIEW = 0, /**< Preview stream (continuous) */
+    CAMERA_STREAM_RECORD = 1,  /**< Video record stream (continuous) */
+    CAMERA_STREAM_CAPTURE = 2, /**< Photo capture stream (per-shot) */
+    CAMERA_STREAM_NOISE = 3,   /**< Noise/analysis stream */
+};
+
+/**
+ * @brief Enumerates the output pixel formats of the lite camera.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraFormat {
+    CAMERA_FORMAT_NONE = 0,     /**< Invalid format */
+    CAMERA_FORMAT_NV12 = 1,     /**< YUV420 semi-planar, UV interleaved */
+    CAMERA_FORMAT_NV21 = 2,     /**< YUV420 semi-planar, VU interleaved */
+    CAMERA_FORMAT_ARGB8888 = 3, /**< 32-bit ARGB */
+    CAMERA_FORMAT_MAX,          /**< Maximum value, invalid format */
+};
+
+/**
+ * @brief Enumerates the scene modes of the lite camera.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraSceneMode {
+    CAMERA_SCENE_MODE_NORMAL = 0, /**< Normal mode */
+    CAMERA_SCENE_MODE_PORTRAIT,  /**< Portrait mode */
+    CAMERA_SCENE_MODE_NIGHT,     /**< Night mode */
+    CAMERA_SCENE_MODE_SPORT,     /**< Sport mode */
+    CAMERA_SCENE_MODE_MAX,       /**< Maximum value, invalid mode */
+};
+
+/**
+ * @brief Enumerates the color space types of the lite camera.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraColorSpaceType {
+    CAMERA_COLOR_SPACE_NONE = 0,      /**< Unspecified color space */
+    CAMERA_COLOR_SPACE_BT601_LIMIT = 1, /**< BT.601 limited range */
+    CAMERA_COLOR_SPACE_BT709_LIMIT = 2, /**< BT.709 limited range */
+    CAMERA_COLOR_SPACE_MAX,           /**< Maximum value, invalid type */
+};
+
+/**
+ * @brief Enumerates the ability types that can be queried through
+ * <b>ICameraDevice::GetAbility</b>.
+ *
+ * The <b>type</b> parameter decides the structure of the ability value, see the ability
+ * structures in this file.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraAbilityType {
+    CAMERA_ABILITY_ZOOM = 0,            /**< Zoom ability, value: {@link CameraZoomAbility} */
+    CAMERA_ABILITY_SUPPORTED,          /**< Generic support flag, value: {@link CameraAbilitySupported} */
+    CAMERA_ABILITY_FPS,                 /**< Frame rate ability, value: {@link CameraFpsAbility} */
+    CAMERA_ABILITY_ZOOM_RATIO,          /**< Zoom ratio ability, value: {@link CameraZoomRatio} */
+    CAMERA_ABILITY_ROTATE_ANGLE,        /**< Rotate angle ability, value: {@link CameraRotateAngle} */
+    CAMERA_ABILITY_PREFER_SCENE_MODE,   /**< Preferred scene mode, value: {@link CameraPreferSceneMode} */
+    CAMERA_ABILITY_FPS_RANGE,           /**< Frame rate range, value: {@link CameraFpsRange} */
+    CAMERA_ABILITY_THUMBNAIL,           /**< Thumbnail ability, value: {@link CameraThumbnail} */
+    CAMERA_ABILITY_MIRROR,              /**< Mirror ability, value: {@link CameraMirror} */
+    CAMERA_ABILITY_FLIP,                /**< Flip ability, value: {@link CameraFlip} */
+    CAMERA_ABILITY_STREAM_ROTATION,     /**< Stream rotation, value: {@link CameraStreamRotation} */
+    CAMERA_ABILITY_STREAM_COLOR_SPACE,  /**< Stream color space, value: {@link CameraStreamColorSpace} */
+};
+
+/**
+ * @brief Enumerates the device-level setting types of the lite camera.
+ *
+ * A setting value transferred through <b>ICameraDevice::UpdateSetting</b> or
+ * <b>ICameraDevice::GetActiveSetting</b> is a structure instance corresponding to the type.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraDeviceSettingType {
+    CAMERA_DEVICE_SETTING_ZOOM_RATIO = 0, /**< Zoom ratio, value: {@link CameraZoomRatio} */
+    CAMERA_DEVICE_SETTING_PREFER_SCENE_MODE, /**< Preferred scene mode, value: {@link CameraPreferSceneMode} */
+    CAMERA_DEVICE_SETTING_FPS_RANGE,     /**< Frame rate range, value: {@link CameraFpsRange} */
+};
+
+/**
+ * @brief Enumerates the stream-level setting types of the lite camera.
+ *
+ * A setting value transferred through <b>ICameraStream::SetupStreamSetting</b>,
+ * <b>ICameraStream::UpdateStreamSetting</b>, or <b>ICameraStream::GetStreamActiveSetting</b>
+ * is a structure instance corresponding to the type.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraStreamSettingType {
+    CAMERA_STREAM_SETTING_ROTATION = 0, /**< Stream rotation, value: {@link CameraStreamRotation} */
+    CAMERA_STREAM_SETTING_MIRROR,       /**< Stream mirror, value: {@link CameraMirror} */
+    CAMERA_STREAM_SETTING_FLIP,         /**< Stream flip, value: {@link CameraFlip} */
+    CAMERA_STREAM_SETTING_COLOR_SPACE,  /**< Stream color space, value: {@link CameraStreamColorSpace} */
+    CAMERA_STREAM_SETTING_THUMBNAIL,    /**< Stream thumbnail, value: {@link CameraThumbnail} */
+};
+
+/**
+ * @brief Enumerates the device-level event types reported through the device callback.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraDeviceEventType {
+    CAMERA_DEVICE_EVENT_OPENED = 0, /**< Device opened */
+    CAMERA_DEVICE_EVENT_CLOSED = 1, /**< Device closed */
+    CAMERA_DEVICE_EVENT_ERROR = 2,  /**< Device error. The event data is a {@link CameraErrorType}
+                                         value. */
+};
+
+/**
+ * @brief Enumerates the stream-level event types reported through the stream callback.
+ *
+ * For continuous streams (preview and record), FRAME_START and FRAME_END are reported only
+ * once at the stream start and the stream end, not per frame. For capture streams, they are
+ * reported before and after each capture.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+enum CameraStreamEventType {
+    CAMERA_STREAM_CB_FRAME_START = 0,   /**< Frame start */
+    CAMERA_STREAM_CB_FRAME_END = 1,     /**< Frame end */
+    CAMERA_STREAM_CB_ERROR = 2,         /**< Stream error */
+    CAMERA_STREAM_CB_FRAME_SHUTTER = 3, /**< Frame shutter (capture committed) */
+    CAMERA_STREAM_CB_CAPTURE_READY = 4, /**< Capture result ready */
+};
+
+/**
+ * @brief Defines the static information of one camera device.
+ *
+ * The public HAL API keeps the device name as a fixed 32-byte array; here it is expressed as a
+ * string, and the wrapper layer performs the conversion.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraDeviceInfo {
+    unsigned int cameraId;                  /**< Camera device ID */
+    String name;                            /**< Camera device name */
+    enum CameraConnection connection;       /**< Connection type */
+    enum CameraPosition position;           /**< Mounting position */
+    enum CameraType type;                   /**< Camera type */
+    unsigned int sensorWidth;               /**< Sensor width in pixels */
+    unsigned int sensorHeight;              /**< Sensor height in pixels */
+    unsigned int sensorOrientation;         /**< Sensor orientation: 0, 90, 180, or 270 */
+};
+
+/**
+ * @brief Defines the supported scene mode list of one camera device.
+ *
+ * The public HAL API keeps the mode list as a fixed eight-element array with a count; here it
+ * is expressed as a variable-length array, and the wrapper layer performs the conversion.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraSceneModeAbility {
+    enum CameraSceneMode[] modes; /**< Supported scene mode list */
+};
+
+/**
+ * @brief Defines one stream configuration profile of the lite camera.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraStreamProfile {
+    enum CameraFormat format;  /**< Output pixel format */
+    unsigned int width;        /**< Output width in pixels */
+    unsigned int height;       /**< Output height in pixels */
+    unsigned int fps;          /**< Frame rate in fps */
+};
+
+/**
+ * @brief Defines the information of one stream to create.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraStreamInfo {
+    int streamId;                          /**< Stream ID allocated by the caller */
+    struct CameraStreamProfile profile;    /**< Stream configuration profile */
+    unsigned long surfaceId;               /**< Surface ID that receives the stream data */
+};
+
+/**
+ * @brief Defines the zoom ability of one camera device.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraZoomAbility {
+    unsigned int minZoom; /**< Minimum zoom factor */
+    unsigned int maxZoom; /**< Maximum zoom factor */
+};
+
+/**
+ * @brief Defines the generic support flag of one ability.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraAbilitySupported {
+    boolean support; /**< Whether the ability is supported */
+};
+
+/**
+ * @brief Defines the frame rate ability of one camera device.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraFpsAbility {
+    unsigned int minFps; /**< Minimum frame rate in fps */
+    unsigned int maxFps; /**< Maximum frame rate in fps */
+};
+
+/**
+ * @brief Defines the zoom ratio setting of one camera device.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraZoomRatio {
+    float ratio; /**< Current zoom ratio */
+};
+
+/**
+ * @brief Defines the rotate angle ability of one camera device.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraRotateAngle {
+    unsigned int angle; /**< Supported rotate angle in degrees */
+};
+
+/**
+ * @brief Defines the preferred scene mode of one camera device.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraPreferSceneMode {
+    enum CameraSceneMode mode; /**< Preferred scene mode */
+};
+
+/**
+ * @brief Defines the frame rate range setting of one camera device.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraFpsRange {
+    unsigned int minFps; /**< Minimum frame rate in fps */
+    unsigned int maxFps; /**< Maximum frame rate in fps */
+};
+
+/**
+ * @brief Defines the thumbnail setting of one stream.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraThumbnail {
+    boolean enable;     /**< Whether the thumbnail is enabled */
+    unsigned int width;  /**< Thumbnail width in pixels */
+    unsigned int height; /**< Thumbnail height in pixels */
+};
+
+/**
+ * @brief Defines the mirror setting of one stream.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraMirror {
+    boolean mirror; /**< Whether the stream is mirrored */
+};
+
+/**
+ * @brief Defines the flip setting of one stream.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraFlip {
+    boolean flip; /**< Whether the stream is flipped */
+};
+
+/**
+ * @brief Defines the rotation setting of one stream.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraStreamRotation {
+    unsigned int rotation; /**< Stream rotation angle in degrees: 0, 90, 180, or 270 */
+};
+
+/**
+ * @brief Defines the color space setting of one stream.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraStreamColorSpace {
+    enum CameraColorSpaceType colorSpace; /**< Stream color space */
+};
+
+/**
+ * @brief Defines one device-level event, transferred by value through the device callback.
+ *
+ * The event data is valid only during the callback. For the device error event, the data is a
+ * {@link CameraErrorType} value.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraDeviceEvent {
+    enum CameraDeviceEventType type; /**< Event type */
+    unsigned char[] data;            /**< Event data */
+};
+
+/**
+ * @brief Defines one stream-level event, transferred by value through the stream callback.
+ *
+ * The event data is valid only during the callback.
+ *
+ * @since 7.1
+ * @version 1.0
+ */
+struct CameraStreamEvent {
+    enum CameraStreamEventType type; /**< Event type */
+    unsigned char[] data;            /**< Event data */
+};

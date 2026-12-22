@@ -1,5 +1,23 @@
 import("//build/config/components/hdi/hdi.gni")
 
+if (defined(ohos_lite)) {
+  # Lite (mini/small) system: not generated (standard-system only).
+  # The empty group keeps the sub_component name resolvable.
+  group("zcodec_idl_target") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("libzcodec_proxy_1.0") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("libzcodec_stub_1.0") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("zcodec_idl_headers") {
+  }
+} else {
 hdi("zcodec") {
     module_name = "codec_service"
     sources = [
@@ -20,4 +38,5 @@ hdi("zcodec") {
     ]
     subsystem_name = "hdf"
     part_name = "drivers_interface_codec"
+}
 }

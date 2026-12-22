@@ -21,6 +21,13 @@ config("camera_sequenceable_config") {
   ]
 }
 
+if (defined(ohos_lite)) {
+  # Lite (mini/small) system: not built (standard-only sequenceable
+  # implementation; its deps such as ipc/hilog are standard components).
+  # The empty group keeps the sub_component name resolvable.
+  group("libbuffer_producer_sequenceable_1.0") {
+  }
+} else {
 ohos_shared_library("libbuffer_producer_sequenceable_1.0") {
   sources = [ "buffer_producer_sequenceable.cpp" ]
 
@@ -49,4 +56,5 @@ ohos_shared_library("libbuffer_producer_sequenceable_1.0") {
   if (!use_clang_coverage) {
     version_script = "libbuffer_producer_sequenceable_1.0.map"
   }
+}
 }
