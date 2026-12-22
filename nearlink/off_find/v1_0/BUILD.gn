@@ -36,4 +36,8 @@ hdi("off_find") {
     cfi_vcall_icall_only = true
     debug = false
   }
+  if (!use_clang_coverage) {
+    client_version_script = "off_find_1.0.versionscript"
+    server_version_script = "off_find_1.0.versionscript"
+  }
 }
