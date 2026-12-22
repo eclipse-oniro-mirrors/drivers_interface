@@ -18,6 +18,7 @@
 
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <unordered_map>
 #include "base/native_buffer.h"
 #include "cache_manager.h"
@@ -51,11 +52,13 @@ public:
         std::function<int32_t (const BufferHandle&)> realFunc);
     DeviceType CacheType() const;
     void Dump() const;
+    std::mutex& GetMutex() { return mutex_; }
 private:
     DeviceCache(uint32_t id, DeviceType type);
     int32_t Init();
     uint32_t deviceId_;
     DeviceType cacheType_;
+    std::mutex mutex_;
     std::shared_ptr<CacheManager<uint32_t, NativeBuffer>> clientBufferCaches_;
     std::shared_ptr<CacheManager<uint32_t, NativeBuffer>> outputBufferCaches_;
     std::shared_ptr<CacheManager<uint32_t, LayerCache>> layerCaches_;

@@ -384,13 +384,13 @@ EXIT:
             HDF_LOGE("%{public}s, get cache manager error", __func__);
             return HDF_FAILURE;
         }
-        std::lock_guard<std::mutex> lock(cacheMgr_->GetCacheMgrMutex());
 
         DeviceCache* devCache = cacheMgr_->DeviceCacheInstance(data.devId);
         if (devCache == nullptr) {
             HDF_LOGE("%{public}s, get device cache error", __func__);
             return HDF_FAILURE;
         }
+        std::lock_guard<std::mutex> lock(devCache->GetMutex());
 
         int32_t ret = devCache->SetDisplayClientBuffer(data.buffer, data.seqNo, needFreeBuffer,
             [&](const BufferHandle& handle)->int32_t {
@@ -645,13 +645,13 @@ EXIT:
             return HDF_FAILURE;
         }
 
-        std::lock_guard<std::mutex> lock(cacheMgr_->GetCacheMgrMutex());
         DeviceCache* devCache = cacheMgr_->DeviceCacheInstance(devId);
         if (devCache == nullptr) {
             HDF_LOGE("%{public}s, devCache is null, devId:%{public}d, layerId:%{public}d",
                 __func__, devId, layerId);
             return HDF_FAILURE;
         }
+        std::lock_guard<std::mutex> lock(devCache->GetMutex());
 
         LayerCache* layerCache = devCache->LayerCacheInstance(layerId);
         if (layerCache == nullptr) {
@@ -864,11 +864,11 @@ EXIT:
         bool &needFreeBuffer, bool &needMoveFd, int fd)
     {
         DISPLAY_CHECK(cacheMgr_ == nullptr, return HDF_FAILURE);
-        std::lock_guard<std::mutex> lock(cacheMgr_->GetCacheMgrMutex());
         DeviceCache* devCache = nullptr;
         LayerCache* layerCache = nullptr;
         devCache = cacheMgr_->DeviceCacheInstance(data.devId);
         DISPLAY_CHECK(devCache == nullptr, return HDF_FAILURE);
+        std::lock_guard<std::mutex> lock(devCache->GetMutex());
         layerCache = devCache->LayerCacheInstance(data.layerId);
         DISPLAY_CHECK(layerCache == nullptr, return HDF_FAILURE);
 
