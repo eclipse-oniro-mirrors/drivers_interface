@@ -24,4 +24,8 @@ hdi("location_agnss") {
   language = "cpp"
   subsystem_name = "hdf"
   part_name = "drivers_interface_location_agnss"
+  if (!use_clang_coverage) {
+    client_version_script = "location_agnss_proxy_2.0.map"
+    server_version_script = "location_agnss_stub_2.0.map"
+  }
 }

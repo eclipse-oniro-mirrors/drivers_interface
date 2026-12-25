@@ -23,4 +23,8 @@ hdi("location_geofence") {
   language = "cpp"
   subsystem_name = "hdf"
   part_name = "drivers_interface_location_geofence"
+  if (!use_clang_coverage) {
+    client_version_script = "location_geofence_proxy_2.0.map"
+    server_version_script = "location_geofence_stub_2.0.map"
+  }
 }
