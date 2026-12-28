@@ -163,7 +163,7 @@ int32_t HdifdParcelable::GetFd()
 
 int32_t HdifdParcelable::Move()
 {
-    if(!isOwner_) {
+    if (!isOwner_) {
         HDF_LOGW("%{public}s: fd parcelable is not owned, fd:%{public}d", __func__, hdiFd_);
         return hdiFd_;
     }
