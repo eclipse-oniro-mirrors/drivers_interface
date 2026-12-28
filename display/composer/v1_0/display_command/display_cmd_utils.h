@@ -124,7 +124,7 @@ public:
         }
     }
 
-    static bool MatchHdiFd(int32_t id, std::vector<HdifdInfo> hdiFds, int32_t& fd)
+    static bool MatchHdiFd(int32_t id, const std::vector<HdifdInfo>& hdiFds, int32_t& fd)
     {
         for (uint32_t i = 0; i < hdiFds.size(); ++i) {
             if (hdiFds[i].hdiFd == nullptr) {
