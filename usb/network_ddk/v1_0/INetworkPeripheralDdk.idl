@@ -1,0 +1,286 @@
+/*
+ * Copyright (C) 2026 HiHope Open Source Organization .
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file INetworkPeripheralDdk.idl
+ * @brief Declares HDI interfaces for accessing USB network devices.
+ *
+ * Uses complete Ethernet frames as the common abstraction. Open prepares ECM/NCM/RNDIS protocols.
+ * The service manages device protocols and resources; applications provide IP, DHCP, and business policies.
+ * @since 7.0
+ * @version 1.0
+ */
+
+package ohos.hdi.usb.network_ddk.v1_0;
+
+import ohos.hdi.usb.network_ddk.v1_0.NetworkPeripheralDdkTypes;
+
+/**
+ * @brief USB network DDK service interface.
+ */
+interface INetworkPeripheralDdk
+{
+    /**
+     * @brief Initializes network DDK service access.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    Init();
+
+    /**
+     * @brief Ends service access for this module.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    Release();
+
+    /**
+     * @brief Opens a device by its identifier and prepares this access session.
+     *
+     * Prepares ECM/NCM/RNDIS protocols and capabilities before returning the device and complete-frame limit.
+     *
+     * @param deviceId Identifier for the current USB enumeration.
+     * @param dev Output device reference.
+     * @param maxFrameSize Output complete-frame limit retained by the client for this session.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    Open([in] unsigned long deviceId, [out] struct NetworkDdkDevice dev, [out] unsigned int maxFrameSize);
+
+    /**
+     * @brief Closes a device and removes its service-table entry only after successful cleanup.
+     *
+     * Finish application operations and explicitly unregister both callback types before normal Close.
+     *
+     * @param dev Device reference.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    Close([in] struct NetworkDdkDevice dev);
+
+    /**
+     * @brief Enables the prepared host data path.
+     *
+     * Open prepares all supported protocols. Start only activates the prepared data path.
+     *
+     * @param dev Device reference.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    Start([in] struct NetworkDdkDevice dev);
+
+    /**
+     * @brief Stops host transfers while retaining the device reference.
+     *
+     * Retains callbacks, session information, and independent notifications. RNDIS cancels sends and waits for final cleanup.
+     *
+     * @param dev Device reference.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    Stop([in] struct NetworkDdkDevice dev);
+
+    /**
+     * @brief Queries the protocol identified by Open.
+     *
+     * @param dev Device reference.
+     * @param protocol Output protocol type.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    GetProtocol([in] struct NetworkDdkDevice dev, [out] unsigned int protocol);
+
+    /**
+     * @brief Retrieves device identity and confirmed properties.
+     *
+     * @param dev Device reference.
+     * @param info Output combined device information.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    GetDeviceInfo([in] struct NetworkDdkDevice dev, [out] struct NetworkDeviceInfo info);
+
+    /**
+     * @brief Queries currently available capabilities.
+     *
+     * @param dev Device reference.
+     * @param capFlags Output NETWORK_CAP_* bitmap.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    GetCapabilities([in] struct NetworkDdkDevice dev, [out] unsigned int capFlags);
+
+    /**
+     * @brief Retrieves the confirmed working MAC address.
+     *
+     * @param dev Device reference.
+     * @param mac Output six-byte address.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    GetMacAddr([in] struct NetworkDdkDevice dev, [out] List<unsigned char> mac);
+
+    /**
+     * @brief Sets the working MAC address when supported.
+     *
+     * NCM requires a stopped data path; success is returned only after the complete reconfiguration.
+     *
+     * @param dev Device reference.
+     * @param mac Input six-byte address.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    SetMacAddr([in] struct NetworkDdkDevice dev, [in] List<unsigned char> mac);
+
+    /**
+     * @brief Retrieves the session MTU in bytes.
+     *
+     * @param dev Device reference.
+     * @param mtu Output MTU.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    GetMtu([in] struct NetworkDdkDevice dev, [out] unsigned int mtu);
+
+    /**
+     * @brief Retrieves combined link and notification-monitoring state.
+     *
+     * A successful query returns a snapshot that may contain UNKNOWN or FAILED states.
+     *
+     * @param dev Device reference.
+     * @param info Output link and monitoring states.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    GetLinkState([in] struct NetworkDdkDevice dev, [out] struct NetworkLinkStateInfo info);
+
+    /**
+     * @brief Passes through the application's Ethernet packet-filter bitmap.
+     *
+     * @param dev Device reference.
+     * @param filterBitmap Combination of NETWORK_FILTER_* flags.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    SetPacketFilter([in] struct NetworkDdkDevice dev, [in] unsigned short filterBitmap);
+
+    /**
+     * @brief Sets the multicast address table.
+     *
+     * @param dev Device reference.
+     * @param macList Contiguous address data, six bytes per entry.
+     * @param count Address count; zero clears the table.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    SetMulticastFilter([in] struct NetworkDdkDevice dev, [in] List<unsigned char> macList, [in] unsigned int count);
+
+    /**
+     * @brief Submits a complete Ethernet frame.
+     *
+     * ECM success means USB write completion; NCM means acceptance; RNDIS means USB accepted an asynchronous request.
+     *
+     * @param dev Device reference.
+     * @param data Complete frame data.
+     * @param len Original frame length in bytes.
+     * @param bytesSent Original bytes completed by ECM or accepted by NCM/RNDIS.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    Send([in] struct NetworkDdkDevice dev, [in] unsigned char[] data, [in] unsigned int len, [out] int bytesSent);
+
+    /**
+     * @brief Retrieves service software statistics.
+     *
+     * @param dev Device reference.
+     * @param stats Output statistics snapshot.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    GetStats([in] struct NetworkDdkDevice dev, [out] struct NetworkStats stats);
+
+    /**
+     * @brief Retrieves the most recently recorded error diagnostics.
+     *
+     * @param dev Device reference.
+     * @param errorDetail Output most recent diagnostics.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    GetLastError([in] struct NetworkDdkDevice dev, [out] struct NetworkErrorDetail errorDetail);
+
+    /**
+     * @brief Sends a vendor-specific USB control request supplied by the application.
+     *
+     * Validates request type, device access, and length before transferring the payload.
+     *
+     * @param dev Device reference.
+     * @param requestType USB bmRequestType, including direction. Bits 6:5 must be 0b10 for a vendor-specific request.
+     * @param request USB bRequest code.
+     * @param value USB wValue parameter.
+     * @param index USB wIndex parameter.
+     * @param data OUT payload; ignored for IN requests.
+     * @param dataLen OUT payload length or IN reception capacity, from 0 through 65535 bytes.
+     * For OUT, data must contain at least dataLen bytes. Zero permits a request without a data stage.
+     * @param rxData IN response data; empty for OUT requests.
+     * @param bytesTransferred Actual transferred byte count; never exceeds dataLen on success.
+     * @permission ohos.permission.ACCESS_DDK_NETWORK
+     * Returns NETWORK_DDK_INVALID_PARAMETER for standard, class, or reserved request types or invalid lengths.
+     * Only (requestType & 0x60) == 0x40 is accepted. Direction and recipient are retained.
+     * Standard device-state requests must not use this interface.
+     * @return Success; otherwise returns a service or IPC error code.
+     * @since 7.0
+     * @version 1.0
+     */
+    SendVendorRequest([in] struct NetworkDdkDevice dev, [in] unsigned char requestType,
+        [in] unsigned char request, [in] unsigned short value, [in] unsigned short index,
+        [in] unsigned char[] data, [in] unsigned int dataLen,
+        [out] unsigned char[] rxData, [out] int bytesTransferred);
+
+    /** ECM/NCM transmit termination mode: 0 for padding, 1 for ZLP; set while stopped. */
+    SetTxTerminationMode([in] struct NetworkDdkDevice dev, [in] unsigned int mode);
+
+    /** Subscribes to complete Ethernet frames and returns the service's current transfer state. */
+    SubscribeRx([in] struct NetworkDdkDevice dev, [out] boolean running);
+    /** After a bounded wait, returns queued complete-frame batches and each frame's length in order. */
+    ReadRxWait([in] struct NetworkDdkDevice dev, [out] List<unsigned char> data,
+        [out] List<unsigned int> frameLengths, [out] unsigned int state);
+    UnsubscribeRx([in] struct NetworkDdkDevice dev);
+
+    /** Subscribes to link state and retains the initial snapshot. */
+    SubscribeLink([in] struct NetworkDdkDevice dev);
+    /** Delivers the initial snapshot, most recent change, or terminal failure. */
+    ReadLinkWait([in] struct NetworkDdkDevice dev, [out] unsigned int eventType,
+        [out] struct NetworkLinkStateInfo info, [out] unsigned int state);
+    UnsubscribeLink([in] struct NetworkDdkDevice dev);
+}

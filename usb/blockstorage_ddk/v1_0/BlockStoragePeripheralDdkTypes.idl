@@ -1,0 +1,108 @@
+/*
+ * Copyright (C) 2026 HiHope Open Source Organization .
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file BlockStoragePeripheralDdkTypes.idl
+ *
+ * @brief Provides the enumerated variables, structures, and macros used in BlockStorage DDK APIs.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+
+package ohos.hdi.usb.blockstorage_ddk.v1_0;
+
+/**
+ * @brief Capability bitmap — reported in BlockStorageDeviceInfo.capabilities.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+enum BlockStorageCapability : unsigned int {
+    CAP_HARDWARE_ENCRYPTED = 1,
+    CAP_SECURITY_PROTOCOL = 2,
+    CAP_WRITE_PROTECTED = 4,
+    CAP_DISCARD = 8,
+    CAP_SYNC_CACHE = 16,
+};
+
+/**
+ * @brief Block storage device information.
+ *
+ * Identity is prepared at Open; capacity is updated by explicit ReadCapacity.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+struct BlockStorageDeviceInfo {
+    unsigned char deviceType;
+    String vendorId;
+    String productId;
+    String serialNumber;
+    String firmwareRev;
+    String scsiVersion;
+    unsigned long blockCount;
+    unsigned int blockSize;
+    unsigned int maxTransferBlocks;
+    unsigned int capabilities;
+};
+
+/**
+ * @brief SCSI error diagnostic detail.
+ *
+ * Populated after each SCSI command; returned by GetLastError.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+struct BlockStorageErrorDetail {
+    int errorCode;
+    unsigned char senseKey;
+    unsigned char asc;
+    unsigned char ascq;
+    String senseKeyStr;
+    unsigned int scsiStatus;
+};
+
+/** Single-command response; data-stage lengths are in bytes. */
+struct BlockStorageResponse {
+    unsigned char status;
+    unsigned char[] senseData;
+    unsigned char sbLenWr;
+    unsigned char maskedStatus;
+    unsigned char msgStatus;
+    unsigned short hostStatus;
+    unsigned short driverStatus;
+    int resId;
+    unsigned int duration;
+    unsigned int transferredLength;
+};
+
+/** Shared-memory range for ordinary block reads and writes. */
+struct BlockStorageIORequest {
+    unsigned long lba;
+    unsigned int count;
+    unsigned int memMapSize;
+    unsigned int offset;
+    unsigned int bufferLength;
+};
+
+/** Raw media-control bytes and timeout in milliseconds. */
+struct BlockStorageStartStopRequest {
+    unsigned char byte1;
+    unsigned char byte4;
+    unsigned char control;
+    unsigned int timeout;
+};

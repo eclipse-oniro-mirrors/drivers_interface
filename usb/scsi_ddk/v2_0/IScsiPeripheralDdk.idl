@@ -1,0 +1,336 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* *
+ * @addtogroup HdiScsiDdk
+ * @{
+ *
+ * @brief Provides HDI interfaces for opening, closing, and sending commands to SCSI interfaces.
+ * @note Command methods are synchronous. Success reports normal transport; callers inspect device status and Sense data.
+ * The released v1_0 contract is retained and served by the compatibility adapter. New clients use v2_0.
+ * No removal release for v1_0 is scheduled as part of this change.
+ * @since 7.0
+ * @version 2.0
+ */
+
+/* *
+ * @file IScsiPeripheralDdk.idl
+ *
+ * @brief Declares SCSI DDK HDI methods for device access.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+
+package ohos.hdi.usb.scsi_ddk.v2_0;
+
+import ohos.hdi.usb.scsi_ddk.v2_0.ScsiPeripheralDdkTypes;
+
+/* *
+ * @brief Declares SCSI DDK HDI methods for device access.
+ */
+interface IScsiPeripheralDdk
+{
+    /* *
+     * @brief Verifies caller permission and initializes the module connection.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Init();
+
+    /* *
+     * @brief Ends the current module connection.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Release();
+
+    /* *
+     * @brief Exclusively opens a SCSI interface identified by device ID and interface number.
+     *
+     * @param deviceId Identifier of the target USB device.
+     * @param interfaceIndex USB interface number that identifies the SCSI interface together with deviceId.
+     * @param fd File descriptor used for shared-memory mapping.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Open([in] unsigned long deviceId, [in] unsigned char interfaceIndex, [out] FileDescriptor fd);
+
+    /* *
+     * @brief Closes the SCSI interface and reclaims this Open session's resources.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Close([in] unsigned long deviceId, [in] unsigned char interfaceIndex);
+
+    /* *
+     * @brief Queries the logical unit's last block address and logical block size.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request ReadCapacity10 query parameters.
+     * @param capacityInfo Returned last block address and logical block size in bytes.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    ReadCapacity10([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralReadCapacityRequest request,
+        [out] struct ScsiPeripheralCapacityInfo capacityInfo,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Queries whether the logical unit is ready.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Logical-unit readiness query parameters.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    TestUnitReady([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralTestUnitReadyRequest request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Queries standard logical-unit identity or a selected VPD page.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Inquiry query parameters.
+     * @param inquiryInfo Standard identity fields and shared mapping for raw inquiry data.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Inquiry([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralInquiryRequest request,
+        [out] struct ScsiPeripheralInquiryInfo inquiryInfo,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Sends an explicit Sense query.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request RequestSense query parameters.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    RequestSense([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralRequestSenseRequest request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Reads the specified range of logical blocks.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Request parameters for this command.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Read10([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralIORequest request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Writes shared-buffer data to the specified range of logical blocks.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Request parameters for this command.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Write10([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralIORequest request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Verifies the specified logical-block range without a data stage.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Request parameters for this command.
+     * @param request Verify parameters prepared for a command without a data stage.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Verify10([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralVerifyRequest request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Sends an application-prepared SCSI command and its data.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Request parameters for this command.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    SendRequestByCDB([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralRequest request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Uses ReadCapacity16 to query the 64-bit last logical-block address and block size.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request ReadCapacity16 query parameters.
+     * @param capacityInfo Returned 64-bit last block address and logical block size in bytes.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    ReadCapacity16([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralReadCapacity16Request request,
+        [out] struct ScsiPeripheralCapacity16Info capacityInfo, [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Uses Read16 to read the specified logical-block range.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Request parameters for this command.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Read16([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralIO16Request request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Uses Write16 to write shared-buffer data to the specified logical-block range.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Request parameters for this command.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Write16([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralIO16Request request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Uses Verify16 to verify the specified logical-block range without a data stage.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Verify parameters prepared for a command without a data stage.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Verify16([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralVerify16Request request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Requests synchronization of logical-unit write caches to nonvolatile storage.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Cache synchronization parameters.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    SynchronizeCache([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralSyncCacheRequest request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Notifies the device that old data in the specified logical-block range is no longer needed.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Unmap parameter list and control parameters.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    Unmap([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralUnmapRequest request,
+        [out] struct ScsiPeripheralResponse response);
+
+    /* *
+     * @brief Controls device start, stop, media loading/ejection, and supported power states.
+     * @param deviceId USB device identifier.
+     * @param interfaceIndex USB interface number.
+     *
+     * @param request Device-action parameters.
+     * @param response Device status, valid Sense data, and transfer information for this command.
+     *
+     * @return <b>0</b> Success; otherwise returns the corresponding error code.
+     * @since 7.0
+     * @version 2.0
+     */
+    StartStopUnit([in] unsigned long deviceId, [in] unsigned char interfaceIndex,
+        [in] struct ScsiPeripheralStartStopRequest request,
+        [out] struct ScsiPeripheralResponse response);
+
+
+}

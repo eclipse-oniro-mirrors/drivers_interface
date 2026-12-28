@@ -1,0 +1,126 @@
+/*
+ * Copyright (C) 2026 HiHope Open Source Organization .
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file NetworkPeripheralDdkTypes.idl
+ * @brief Defines network DDK IPC protocols, device information, statistics, and error types.
+ * @since 7.0
+ * @version 1.0
+ */
+
+package ohos.hdi.usb.network_ddk.v1_0;
+
+/**
+ * @brief USB network device protocol.
+ * @since 7.0
+ * @version 1.0
+ */
+enum NetworkProtocol : unsigned int {
+    NETWORK_PROTO_CDC_ECM  = 0,
+    NETWORK_PROTO_CDC_NCM  = 1,
+    NETWORK_PROTO_RNDIS    = 2,
+    // Reserved MBIM protocol code.
+    NETWORK_PROTO_CDC_MBIM = 3,
+    NETWORK_PROTO_UNKNOWN  = 0xFF,
+};
+
+/**
+ * @brief Combined snapshot of device identity and currently confirmed properties.
+ * @since 7.0
+ * @version 1.0
+ */
+struct NetworkDeviceInfo {
+    // USB vendor ID.
+    unsigned short vid;
+    // USB product ID.
+    unsigned short pid;
+    // Currently confirmed six-byte working MAC address.
+    List<unsigned char> mac;
+    // Control interface number for this function.
+    unsigned char  controlInterface;
+    // Data interface number associated with the control interface.
+    unsigned char  dataInterface;
+    // Complete-frame limit including base Ethernet header and excluding FCS.
+    unsigned int   maxFrameSize;
+    // Base-encapsulation MTU used by ECM/NCM, in bytes.
+    unsigned int   maxSegmentSize;
+    enum NetworkProtocol protocol;
+    // Public capabilities supported by the device and implementation.
+    unsigned int   capabilities;
+};
+
+/**
+ * @brief Service software traffic and error counters.
+ * @since 7.0
+ * @version 1.0
+ */
+struct NetworkStats {
+    // Received bytes counted as original complete frames.
+    unsigned long rxBytes;
+    // Original frame bytes whose transmission completed, excluding NTB/RNDIS encapsulation.
+    unsigned long txBytes;
+    // Received frame count.
+    unsigned long rxPackets;
+    // Frame count whose transmission actually completed.
+    unsigned long txPackets;
+    // USB reception, frame parsing, and receive allocation errors.
+    unsigned long rxErrors;
+    // Actual transmit-related errors.
+    unsigned long txErrors;
+    // New frames discarded because the receive queue was full.
+    unsigned long rxDropped;
+    // Frames discarded after asynchronous transmit acceptance.
+    unsigned long txDropped;
+};
+
+/**
+ * @brief Most recently recorded error diagnostics.
+ * @since 7.0
+ * @version 1.0
+ */
+struct NetworkErrorDetail {
+    // Public error category.
+    int errorCode;
+    // Original operation error; USB transfer paths retain errno.
+    int nativeError;
+    // Human-readable diagnostics.
+    String description;
+    enum NetworkProtocol protocol;
+};
+
+/**
+ * @brief Service device reference used to locate the current Open instance for IPC requests.
+ * @since 7.0
+ * @version 1.0
+ */
+struct NetworkDdkDevice {
+    /** Device identifier for the current USB enumeration. */
+    unsigned long deviceId;
+};
+
+/** Combined link and monitoring snapshot; monitoring is independent of data Start/Stop. */
+struct NetworkLinkStateInfo {
+    // Link state: 0 down, 1 up, 2 unknown.
+    unsigned int linkState;
+    // Monitoring state: 0 running, 1 failed; interpreted separately from link state.
+    unsigned int monitorState;
+};
+
+/** Client wait result. Continue waiting after an idle timeout; sleep locally when stopped. */
+enum NetworkReadState : unsigned int {
+    NETWORK_READ_CONTINUE = 0,
+    NETWORK_READ_READY = 1,
+    NETWORK_READ_STOPPED = 2,
+};

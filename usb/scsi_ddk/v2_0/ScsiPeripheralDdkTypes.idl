@@ -1,0 +1,380 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* *
+ * @addtogroup HdiScsiDdk
+ * @{
+ *
+ * @brief Provides macros, enumerations, and
+ * data structures used by the SCSI DDK HDI.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+
+/**
+ * @file ScsiPeripheralDdkTypes.idl
+ *
+ * @brief Declares SCSI DDK HDI enumerations, structures, and constants.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+
+package ohos.hdi.usb.scsi_ddk.v2_0;
+
+/**
+ * @brief Generic SCSI request parameters prepared by the application.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralRequest {
+    /** Command bytes prepared by the application. */
+    unsigned char[] commandDescriptorBlock;
+    /** Data transfer direction using Linux SG_IO direction constants. */
+    int dataTransferDirection;
+    /** Total shared-mapping size in bytes. */
+    unsigned int memMapSize;
+    /** Byte offset of this operation's data within the shared mapping. */
+    unsigned int offset;
+    /** Number of bytes used by this data stage. */
+    unsigned int bufferLength;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Command response fields. Applications inspect status and Sense data to determine the device result.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralResponse {
+    /** Sense data for this command; sbLenWr gives its valid length. */
+    unsigned char[] senseData;
+    /** SCSI command completion status returned by the device. */
+    unsigned char status;
+    /** SCSI status after shifting and masking. */
+    unsigned char maskedStatus;
+    /** Optional SCSI message status. */
+    unsigned char msgStatus;
+    /** Number of valid Sense bytes in senseData for this command. */
+    unsigned char sbLenWr;
+    /** Linux host completion status, distinguishing transport errors from device responses. */
+    unsigned short hostStatus;
+    /** Linux driver completion flags, which may include diagnostics such as DRIVER_SENSE. */
+    unsigned short driverStatus;
+    /** Reported residual bytes: requested length minus actual transferred length. */
+    int resId;
+    /** Reported command duration in milliseconds. */
+    unsigned int duration;
+    /** Actual bytes transferred in this data stage. */
+    unsigned int transferredLength;
+};
+
+/**
+ * @brief Read10 and Write10 request parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralIORequest {
+    /** Starting logical-block address. */
+    unsigned int lbAddress;
+    /** Consecutive logical-block count; the byte-buffer range is described separately by data. */
+    unsigned short transferLength;
+    /** Command control byte. */
+    unsigned char control;
+    /** Application-supplied control flags for command byte 1. */
+    unsigned char byte1;
+    /** Application-supplied control flags for command byte 6. */
+    unsigned char byte6;
+    /** Total shared-mapping size in bytes. */
+    unsigned int memMapSize;
+    /** Byte offset of this operation's data within the shared mapping. */
+    unsigned int offset;
+    /** Number of bytes used by this data stage. */
+    unsigned int bufferLength;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Logical-unit readiness query parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralTestUnitReadyRequest {
+    /** Command control byte. */
+    unsigned char control;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Standard Inquiry or VPD page query parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralInquiryRequest {
+    /** Page code; zero for standard Inquiry, or application-selected for VPD queries. */
+    unsigned char pageCode;
+    /** Maximum number of response bytes accepted by this operation. */
+    unsigned short allocationLength;
+    /** Command control byte. */
+    unsigned char control;
+    /** Application-supplied control flags for command byte 1. */
+    unsigned char byte1;
+    /** Total shared-mapping size in bytes. */
+    unsigned int memMapSize;
+    /** Byte offset of this operation's data within the shared mapping. */
+    unsigned int offset;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Raw Inquiry data and standard identity fields.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralInquiryInfo {
+    /** Peripheral device type. */
+    unsigned char deviceType;
+    /** Vendor identifier returned by standard Inquiry. */
+    unsigned char[] idVendor;
+    /** Product identifier returned by standard Inquiry. */
+    unsigned char[] idProduct;
+    /** Product revision returned by standard Inquiry. */
+    unsigned char[] revProduct;
+};
+
+/**
+ * @brief ReadCapacity10 query parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralReadCapacityRequest {
+    /** Logical-block address. */
+    unsigned int lbAddress;
+    /** Command control byte. */
+    unsigned char control;
+    /** Control flags for command byte 8. */
+    unsigned char byte8;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Capacity fields returned by ReadCapacity10.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralCapacityInfo {
+    /** Returned last logical-block address; add one to obtain the total block count. */
+    unsigned int lbAddress;
+    /** Bytes per logical block. */
+    unsigned int lbLength;
+};
+
+/**
+ * @brief Explicit RequestSense query parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralRequestSenseRequest {
+    /** Maximum number of response bytes accepted by this operation. */
+    unsigned char allocationLength;
+    /** Command control byte. */
+    unsigned char control;
+    /** Application-supplied control flags for command byte 1. */
+    unsigned char byte1;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Sense information, command-specific information, and sense-key-specific information.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralBasicSenseInfo {
+    /** Sense response format code. */
+    unsigned char responseCode;
+    /** Whether the information field is valid. */
+    boolean valid;
+    /** Value from the Sense information field or corresponding descriptor. */
+    unsigned long information;
+    /** Value from the command-specific Sense field or corresponding descriptor. */
+    unsigned long commandSpecific;
+    /** Whether sense-key-specific information is valid. */
+    boolean sksv;
+    /** Value from the sense-key-specific field or corresponding descriptor. */
+    unsigned int senseKeySpecific;
+};
+
+/**
+ * @brief Verify10 request parameters without a data stage.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralVerifyRequest {
+    /** Starting logical-block address. */
+    unsigned int lbAddress;
+    /** Number of consecutive logical blocks to verify. */
+    unsigned short verificationLength;
+    /** Command control byte. */
+    unsigned char control;
+    /** Application-supplied control flags for command byte 1. */
+    unsigned char byte1;
+    /** Application-supplied control flags for command byte 6. */
+    unsigned char byte6;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Read16 and Write16 request parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralIO16Request {
+    /** 64-bit starting logical-block address. */
+    unsigned long lbAddress;
+    /** 32-bit consecutive block count; zero transfers no data. */
+    unsigned int transferLength;
+    /** Command control byte. */
+    unsigned char control;
+    /** Application-supplied RDPROTECT/WRPROTECT, DPO, and FUA flags in command byte 1. */
+    unsigned char byte1;
+    /** Command byte 14, including GROUP NUMBER and related controls. */
+    unsigned char byte14;
+    /** Total shared-mapping size in bytes. */
+    unsigned int memMapSize;
+    /** Byte offset of this operation's data within the shared mapping. */
+    unsigned int offset;
+    /** Number of bytes used by this data stage. */
+    unsigned int bufferLength;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief ReadCapacity16 query parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralReadCapacity16Request {
+    /** Command control byte. */
+    unsigned char control;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Capacity fields returned by ReadCapacity16.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralCapacity16Info {
+    /** 64-bit last logical-block address; add one to obtain the total block count. */
+    unsigned long returnedLba;
+    /** Bytes per logical block. */
+    unsigned int lbLength;
+};
+
+/**
+ * @brief Verify16 request parameters without a data stage.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralVerify16Request {
+    /** 64-bit starting logical-block address. */
+    unsigned long lbAddress;
+    /** 32-bit consecutive block count to verify; zero verifies no blocks. */
+    unsigned int verificationLength;
+    /** Command control byte. */
+    unsigned char control;
+    /** Application-prepared VRPROTECT and BYTCHK flags in command byte 1, forwarded unchanged for no-data mode. */
+    unsigned char byte1;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Logical-unit cache synchronization parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralSyncCacheRequest {
+    /** Cache command byte 1: bit 1 is IMMED; bit 2 is SYNC_NV when supported by the device. */
+    unsigned char byte1;
+    /** Command control byte. */
+    unsigned char control;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Unmap logical-block deallocation parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralUnmapRequest {
+    /** Command byte 1; bit 0 is ANCHOR. */
+    unsigned char byte1;
+    /** Command control byte. */
+    unsigned char control;
+    /** Total shared-mapping size in bytes. */
+    unsigned int memMapSize;
+    /** Byte offset of the Unmap parameter list within the shared mapping. */
+    unsigned int offset;
+    /** Actual byte length of the Unmap parameter list, sent unchanged by the service. */
+    unsigned int bufferLength;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};
+
+/**
+ * @brief Device start, stop, media loading, or media ejection parameters.
+ *
+ * @since 7.0
+ * @version 2.0
+ */
+struct ScsiPeripheralStartStopRequest {
+    /** Command byte 1; bit 0 is IMMED, controlling immediate return. */
+    unsigned char byte1;
+    /** Command byte 4: bit 0 START, bit 1 LOEJ, bit 2 NO_FLUSH, and bits 7:4 power condition. */
+    unsigned char byte4;
+    /** Command control byte. */
+    unsigned char control;
+    /** Command timeout in milliseconds. */
+    unsigned int timeout;
+};

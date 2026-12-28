@@ -1,0 +1,119 @@
+/*
+ * Copyright (C) 2026 HiHope Open Source Organization .
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file AudioDdkTypes.idl
+ *
+ * @brief Defines enumerations and data structures used by Audio DDK IPC.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+
+package ohos.hdi.usb.audio_ddk.v1_0;
+
+/**
+ * @brief Address of an exclusively opened USB audio device, not an interface-specific session handle.
+ *
+ * A single Open owns the entire device, including its supported playback and capture paths.
+ * The service rejects a second Open for the same device while opening, open, or awaiting cleanup,
+ * regardless of process identity or interfaceIndex. Reopen only after Close completes resource cleanup.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+struct AudioDdkDevice {
+    /** USB bus number. */
+    unsigned int busNum;
+    /** USB device address. */
+    unsigned int devAddr;
+};
+
+/**
+ * @brief Integer PCM sample formats and storage containers.
+ *
+ * Multibyte samples use UAC little-endian order. AUDIO_PCM_24_IN32 stores data in the upper 24 bits, with the lower 8 bits zero.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+enum AudioPcmFormat {
+    AUDIO_PCM_S8 = 0,
+    AUDIO_PCM_U8,
+    AUDIO_PCM_16,
+    AUDIO_PCM_24_PACKED,
+    AUDIO_PCM_24_IN32,
+    AUDIO_PCM_32,
+};
+
+/**
+ * @brief A complete audio configuration, with field semantics matching the public C API.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+struct AudioParamsInfo {
+    unsigned int sampleRate;         /**< Sample rate in Hz. */
+    unsigned char channels;          /**< Number of interleaved logical PCM channels. */
+    enum AudioPcmFormat format;      /**< Integer PCM format and storage container. */
+    unsigned char direction;         /**< Direction: 0 for playback, 1 for capture. */
+    unsigned char endpoint;          /**< USB isochronous endpoint address. */
+    unsigned short maxPacketSize;    /**< Maximum effective bytes transferred per service interval. */
+};
+
+/**
+ * @brief Single UAC fixed-point volume range, in units of 1/256 dB.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+struct AudioVolumeRange {
+    short min;         /**< Minimum finite volume, in units of 1/256 dB. */
+    short max;         /**< Maximum finite volume, in units of 1/256 dB. */
+    unsigned short step; /**< Device-reported adjustment step, in units of 1/256 dB. */
+};
+
+/**
+ * @brief Volume and mute capabilities for the selected direction and control channel.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+struct AudioControlCapabilities {
+    boolean volumeReadable;
+    boolean volumeWritable;
+    boolean muteReadable;
+    boolean muteWritable;
+};
+
+/**
+ * @brief Identity, control capabilities, and name of an actual clock source.
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+struct AudioClockSourceInfo {
+    unsigned char clockId;           /**< Actual device clock-source ID. */
+    unsigned char controls;          /**< The Clock Source's original bmControls field. */
+    unsigned char[] clockName;       /**< Clock-source name. */
+};
+
+/** Internal wait-read completion states translated into delivery actions by the client C API. */
+enum AudioCaptureReadState {
+    CAPTURE_READ_DATA = 0,
+    CAPTURE_READ_STOPPED = 1,
+    CAPTURE_READ_INTERRUPTED = 2,
+    CAPTURE_READ_CONTINUE = 3,
+};

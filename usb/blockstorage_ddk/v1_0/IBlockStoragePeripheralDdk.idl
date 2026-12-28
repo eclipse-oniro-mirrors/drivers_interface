@@ -1,0 +1,90 @@
+/*
+ * Copyright (C) 2026 HiHope Open Source Organization .
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @file IBlockStoragePeripheralDdk.idl
+ *
+ * @brief BlockStorage DDK — block-level SCSI device access via SG_IO.
+ *
+ * Architecture: no libusb, no BOT protocol (CBW/CSW), no mount/unmount.
+ * All I/O goes through /dev/sg* nodes + SG_IO ioctl.
+ * Crypto callbacks are applied at the API layer (software encryption).
+ *
+ * @since 7.0
+ * @version 1.0
+ */
+
+package ohos.hdi.usb.blockstorage_ddk.v1_0;
+
+import ohos.hdi.usb.blockstorage_ddk.v1_0.BlockStoragePeripheralDdkTypes;
+
+interface IBlockStoragePeripheralDdk
+{
+
+    Init();
+
+    Release();
+
+    Open([in] unsigned long deviceId, [out] FileDescriptor memMapFd);
+
+    Close([in] unsigned long deviceId);
+
+    GetDeviceInfo([in] unsigned long deviceId, [out] struct BlockStorageDeviceInfo info);
+
+    /** Explicit capacity query and its command response. */
+    ReadCapacity([in] unsigned long deviceId, [out] unsigned long blockCount,
+        [out] unsigned int blockSize, [out] struct BlockStorageResponse response);
+
+    /** Payload uses shared mappings. IPC carries control parameters and the response only. */
+    Read([in] unsigned long deviceId, [in] struct BlockStorageIORequest request,
+        [out] struct BlockStorageResponse response);
+    Write([in] unsigned long deviceId, [in] struct BlockStorageIORequest request,
+        [out] struct BlockStorageResponse response);
+    Sync([in] unsigned long deviceId, [out] struct BlockStorageResponse response);
+    Discard([in] unsigned long deviceId, [in] unsigned long lba, [in] unsigned int count,
+        [out] struct BlockStorageResponse response);
+    /**
+     * @brief Transfers a SECURITY PROTOCOL IN or OUT command and its shared-memory payload.
+     * @permission ohos.permission.ACCESS_DDK_BLOCKSTORAGE
+     * @note Depending on the device, protocol, and payload, this command may change credentials, lock
+     * the device, erase encryption keys, or permanently destroy data. The DDK does not interpret or
+     * confirm protocol-specific destructive operations and cannot roll them back.
+     * The existing BlockStorage permission and device ownership checks apply. No separate security-command
+     * permission, protocol whitelist, or secondary authorization is provided by this interface.
+     * The application must validate the target device, protocol payload, and intended operation before submission.
+     * @param deviceId Identifier of the opened device owned by the caller.
+     * @param isIn True for SECURITY PROTOCOL IN, false for SECURITY PROTOCOL OUT.
+     * @param securityProtocol Protocol identifier interpreted by the device.
+     * @param spSpecific Protocol-specific command field.
+     * @param inc512 Whether the transfer length is encoded in 512-byte units.
+     * @param memMapSize Total shared-mapping size in bytes.
+     * @param offset Payload offset within the shared mapping, in bytes.
+     * @param bufferLength Payload length in bytes; a multiple of 512 when inc512 is true.
+     * @param response Command status, valid Sense data, and actual transferred length.
+     * A successful API return does not establish protocol authentication or confirm device command success;
+     * inspect response and interpret protocol payloads according to the device specification.
+     */
+    SendSecurityCommand([in] unsigned long deviceId, [in] boolean isIn,
+        [in] unsigned char securityProtocol, [in] unsigned short spSpecific, [in] boolean inc512,
+        [in] unsigned int memMapSize, [in] unsigned int offset, [in] unsigned int bufferLength,
+        [out] struct BlockStorageResponse response);
+
+    GetLastError([in] unsigned long deviceId,
+        [out] struct BlockStorageErrorDetail errorDetail);
+
+    Eject([in] unsigned long deviceId, [out] struct BlockStorageResponse response);
+    StartStopUnit([in] unsigned long deviceId, [in] struct BlockStorageStartStopRequest request,
+        [out] struct BlockStorageResponse response);
+}
