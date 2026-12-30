@@ -36,4 +36,8 @@ hdi("nearlink_hci") {
     cfi_vcall_icall_only = true
     debug = false
   }
+  if (!use_clang_coverage) {
+    client_version_script = "nearlink_hci_1.0.versionscript"
+    server_version_script = "nearlink_hci_1.0.versionscript"
+  }
 }

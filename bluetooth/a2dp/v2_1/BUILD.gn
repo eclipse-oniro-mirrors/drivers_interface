@@ -38,4 +38,8 @@ hdi("bluetooth_a2dp") {
   stub_deps = [
     "//drivers/interface/bluetooth/a2dp/v2_0:libbluetooth_a2dp_stub_2.0",
   ]
+  if (!use_clang_coverage) {
+    client_version_script = "bluetooth_a2dp_2.1.versionscript"
+    server_version_script = "bluetooth_a2dp_2.1.versionscript"
+  }
 }

@@ -34,4 +34,8 @@ hdi("bluetooth_lp_ble") {
   language = "cpp"
   subsystem_name = "hdf"
   part_name = "drivers_interface_bluetooth"
+  if (!use_clang_coverage) {
+    client_version_script = "bluetooth_lp_ble_1.0.versionscript"
+    server_version_script = "bluetooth_lp_ble_1.0.versionscript"
+  }
 }
