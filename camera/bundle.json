@@ -36,6 +36,7 @@
         "sub_component": [
           "//drivers/interface/camera/metadata/v1_0:camera_vendor_tag_idl_target",
           "//drivers/interface/camera/v1_5:camera_idl_target",
+          "//drivers/interface/camera/v1_5/lite:camera_lite",
           "//drivers/interface/camera/v1_4:camera_idl_target",
           "//drivers/interface/camera/v1_3:camera_idl_target",
           "//drivers/interface/camera/v1_2:camera_idl_target",
@@ -92,7 +93,15 @@
               ],
               "header_base": "//drivers/interface/camera"
             }
-	        },
+          },
+          {
+            "name": "//drivers/interface/camera/v1_5/lite:camera_lite_idl_headers",
+            "header": {
+              "header_files": [
+              ],
+              "header_base": "//drivers/interface/camera/v1_5/lite"
+            }
+          },
           {
             "name": "//drivers/interface/camera/v1_4:libcamera_stub_1.4",
             "header": {

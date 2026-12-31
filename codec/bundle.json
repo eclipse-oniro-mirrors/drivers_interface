@@ -28,6 +28,7 @@
     "build": {
       "sub_component": [
         "//drivers/interface/codec/v4_0:codec_idl_target",
+        "//drivers/interface/codec/v4_0/lite:codec_lite",
         "//drivers/interface/codec/image/v2_1:image_idl_target"
       ],
       "test": [
@@ -55,6 +56,14 @@
             "header_files": [
             ],
             "header_base": "//drivers/interface/codec"
+          }
+        },
+        {
+          "name": "//drivers/interface/codec/v4_0/lite:codec_lite_idl_headers",
+          "header": {
+            "header_files": [
+            ],
+            "header_base": "//drivers/interface/codec/v4_0/lite"
           }
         },
         {

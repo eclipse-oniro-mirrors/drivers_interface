@@ -18,6 +18,14 @@ if (defined(ohos_lite)) {
     deps = []
     public_configs = []
   }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("effect_idl_headers") {
+  }
+
+  # Lite: empty group keeps the inner_kits name resolvable.
+  group("libeffect_stub_1.0") {
+  }
 } else {
   hdi("effect") {
     module_name = "effect_host"

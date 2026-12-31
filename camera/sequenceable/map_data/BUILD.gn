@@ -21,6 +21,13 @@ config("map_data_sequenceable_config") {
   ]
 }
 
+if (defined(ohos_lite)) {
+  # Lite (mini/small) system: not built (standard-only sequenceable
+  # implementation; its deps such as ipc/hilog are standard components).
+  # The empty group keeps the sub_component name resolvable.
+  group("libmap_data_sequenceable_1.0") {
+  }
+} else {
 ohos_shared_library("libmap_data_sequenceable_1.0") {
   sources = [ "map_data_sequenceable.cpp" ]
 
@@ -44,4 +51,5 @@ ohos_shared_library("libmap_data_sequenceable_1.0") {
   subsystem_name = "hdf"
   innerapi_tags = [ "chipsetsdk" ]
   part_name = "drivers_interface_camera"
+}
 }
